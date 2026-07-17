@@ -1,0 +1,124 @@
+from django import forms
+from django.core.exceptions import ValidationError
+
+from .models import ContactMessage, Reservation
+
+
+class ContactMessageForm(forms.ModelForm):
+    website = forms.CharField(
+        required=False,
+        label='',
+        widget=forms.TextInput(
+            attrs={
+                'tabindex': '-1',
+                'autocomplete': 'off',
+                'class': 'honeypot-field',
+                'aria-hidden': 'true',
+            }
+        ),
+    )
+
+    class Meta:
+        model = ContactMessage
+        fields = ('full_name', 'phone', 'email', 'subject', 'message')
+        labels = {
+            'full_name': 'Ad soyad',
+            'phone': 'Telefon',
+            'email': 'E-posta',
+            'subject': 'Konu',
+            'message': 'Mesaj',
+        }
+        widgets = {
+            'full_name': forms.TextInput(attrs={'autocomplete': 'name'}),
+            'phone': forms.TextInput(attrs={'autocomplete': 'tel', 'inputmode': 'tel'}),
+            'email': forms.EmailInput(attrs={'autocomplete': 'email'}),
+            'subject': forms.TextInput(),
+            'message': forms.Textarea(attrs={'rows': 6}),
+        }
+        error_messages = {
+            'full_name': {'required': 'Lütfen adınızı ve soyadınızı girin.'},
+            'email': {'invalid': 'Lütfen geçerli bir e-posta adresi girin.'},
+            'message': {'required': 'Lütfen mesajınızı yazın.'},
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.visible_fields():
+            if field.name != 'website':
+                field.field.widget.attrs['class'] = 'form-control'
+
+    def clean_website(self):
+        if self.cleaned_data.get('website'):
+            raise ValidationError('Form gönderilemedi. Lütfen tekrar deneyin.')
+        return ''
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if not cleaned_data.get('phone') and not cleaned_data.get('email'):
+            error = 'Telefon veya e-posta alanlarından en az birini doldurun.'
+            self.add_error('phone', error)
+            self.add_error('email', error)
+        return cleaned_data
+
+
+class ReservationForm(forms.ModelForm):
+    website = forms.CharField(
+        required=False,
+        label='',
+        widget=forms.TextInput(
+            attrs={
+                'tabindex': '-1', 'autocomplete': 'off',
+                'class': 'honeypot-field', 'aria-hidden': 'true',
+            }
+        ),
+    )
+
+    class Meta:
+        model = Reservation
+        fields = (
+            'full_name', 'phone', 'email', 'reservation_date',
+            'reservation_time', 'guest_count', 'note',
+        )
+        labels = {
+            'full_name': 'Ad soyad',
+            'phone': 'Telefon',
+            'email': 'E-posta',
+            'reservation_date': 'Rezervasyon tarihi',
+            'reservation_time': 'Rezervasyon saati',
+            'guest_count': 'Kişi sayısı',
+            'note': 'Notunuz',
+        }
+        widgets = {
+            'full_name': forms.TextInput(attrs={'autocomplete': 'name'}),
+            'phone': forms.TextInput(attrs={'autocomplete': 'tel', 'inputmode': 'tel'}),
+            'email': forms.EmailInput(attrs={'autocomplete': 'email'}),
+            'reservation_date': forms.DateInput(attrs={'type': 'date'}),
+            'reservation_time': forms.TimeInput(attrs={'type': 'time'}),
+            'guest_count': forms.NumberInput(attrs={'min': 1, 'max': 20}),
+            'note': forms.Textarea(attrs={'rows': 4}),
+        }
+        error_messages = {
+            'full_name': {'required': 'Lütfen adınızı ve soyadınızı girin.'},
+            'phone': {'required': 'Lütfen telefon numaranızı girin.'},
+            'email': {'invalid': 'Lütfen geçerli bir e-posta adresi girin.'},
+            'reservation_date': {'required': 'Lütfen rezervasyon tarihini seçin.'},
+            'reservation_time': {'required': 'Lütfen rezervasyon saatini seçin.'},
+            'guest_count': {
+                'required': 'Lütfen kişi sayısını girin.',
+                'min_value': 'Kişi sayısı en az 1 olmalıdır.',
+                'max_value': 'Kişi sayısı en fazla 20 olabilir.',
+            },
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['reservation_date'].widget.attrs['min'] = timezone.localdate().isoformat()
+        for field in self.visible_fields():
+            if field.name != 'website':
+                field.field.widget.attrs['class'] = 'form-control'
+
+    def clean_website(self):
+        if self.cleaned_data.get('website'):
+            raise ValidationError('Form gönderilemedi. Lütfen tekrar deneyin.')
+        return ''
+from django.utils import timezone

@@ -1,0 +1,103 @@
+{% load static %}
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{% block meta_description %}{{ default_meta_description|truncatechars:160 }}{% endblock %}">
+    <meta name="theme-color" content="#17211b">
+    <title>{% block title %}Ana Sayfa{% endblock %} | {{ restaurant_profile.restaurant_name|default:'Lokanta' }}</title>
+    <link rel="canonical" href="{{ canonical_url }}">
+    <meta property="og:locale" content="tr_TR">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ restaurant_profile.restaurant_name|default:'Lokanta' }}">
+    <meta property="og:title" content="{% block og_title %}{{ restaurant_profile.restaurant_name|default:'Lokanta' }}{% endblock %}">
+    <meta property="og:description" content="{{ default_meta_description|truncatechars:200 }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    {% if restaurant_profile.hero_image %}<meta property="og:image" content="{{ site_url }}{{ restaurant_profile.hero_image.url }}">{% endif %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="{% static 'css/site.css' %}" rel="stylesheet">
+    {% block extra_head %}{% endblock %}
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Restaurant",
+      "name": "{{ restaurant_profile.restaurant_name|default:'Lokanta'|escapejs }}",
+      "url": "{{ site_url|escapejs }}",
+      "description": "{{ default_meta_description|striptags|escapejs }}"{% if restaurant_profile.phone %},
+      "telephone": "{{ restaurant_profile.phone|escapejs }}"{% endif %}{% if restaurant_profile.email %},
+      "email": "{{ restaurant_profile.email|escapejs }}"{% endif %}{% if restaurant_profile.address %},
+      "address": {"@type": "PostalAddress", "streetAddress": "{{ restaurant_profile.address|striptags|escapejs }}"}{% endif %}{% if restaurant_profile.logo %},
+      "logo": "{{ site_url }}{{ restaurant_profile.logo.url }}"{% endif %}{% if restaurant_profile.hero_image %},
+      "image": "{{ site_url }}{{ restaurant_profile.hero_image.url }}"{% endif %}{% if restaurant_profile.map_url %},
+      "hasMap": "{{ restaurant_profile.map_url|escapejs }}"{% endif %}
+    }
+    </script>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <a class="skip-link" href="#main-content">Ana içeriğe geç</a>
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top site-navbar" aria-label="Ana menü">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{% url 'restaurant:home' %}">
+                {% if restaurant_profile.logo %}<img class="navbar-logo" src="{{ restaurant_profile.logo.url }}" alt="" width="40" height="40">{% endif %}
+                <span>{{ restaurant_profile.restaurant_name|default:'Lokanta' }}</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Menüyü aç veya kapat">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'home' %} active{% endif %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %} href="{% url 'restaurant:home' %}">Ana Sayfa</a></li>
+                    <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'menu' %} active{% endif %}" {% if request.resolver_match.url_name == 'menu' %}aria-current="page"{% endif %} href="{% url 'restaurant:menu' %}">Menü</a></li>
+                    <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'history' %} active{% endif %}" {% if request.resolver_match.url_name == 'history' %}aria-current="page"{% endif %} href="{% url 'restaurant:history' %}">Tarihçe</a></li>
+                    <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'about' %} active{% endif %}" {% if request.resolver_match.url_name == 'about' %}aria-current="page"{% endif %} href="{% url 'restaurant:about' %}">Hakkımızda</a></li>
+                    <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'gallery' %} active{% endif %}" {% if request.resolver_match.url_name == 'gallery' %}aria-current="page"{% endif %} href="{% url 'restaurant:gallery' %}">Galeri</a></li>
+                    <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'contact' %} active{% endif %}" {% if request.resolver_match.url_name == 'contact' %}aria-current="page"{% endif %} href="{% url 'restaurant:contact' %}">İletişim</a></li>
+                    <li class="nav-item ms-lg-2"><a class="btn btn-brand btn-sm px-3{% if request.resolver_match.url_name == 'reservation' %} active{% endif %}" href="{% url 'restaurant:reservation' %}">Rezervasyon</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main-content" class="flex-grow-1">{% block content %}{% endblock %}</main>
+
+    <footer class="site-footer text-white mt-auto">
+        <div class="container py-5">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <h2 class="h4 text-white">{{ restaurant_profile.restaurant_name|default:'Lokanta' }}</h2>
+                    <p class="footer-muted mb-0">{{ restaurant_profile.short_description|default:'Geleneksel tatları özenli bir sofrada buluşturuyoruz.' }}</p>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h2 class="h6 text-uppercase footer-heading">Bağlantılar</h2>
+                    <ul class="list-unstyled footer-links mb-0">
+                        <li><a href="{% url 'restaurant:menu' %}">Menü</a></li>
+                        <li><a href="{% url 'restaurant:gallery' %}">Galeri</a></li>
+                        <li><a href="{% url 'restaurant:reservation' %}">Rezervasyon</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <h2 class="h6 text-uppercase footer-heading">İletişim</h2>
+                    {% if restaurant_profile.address %}<address class="footer-muted mb-2">{{ restaurant_profile.address|linebreaksbr }}</address>{% endif %}
+                    {% if restaurant_profile.phone %}<p class="mb-1"><a href="{{ restaurant_profile.phone_href }}">{{ restaurant_profile.phone }}</a></p>{% endif %}
+                    {% if restaurant_profile.email %}<p class="mb-0"><a href="mailto:{{ restaurant_profile.email }}">{{ restaurant_profile.email }}</a></p>{% endif %}
+                </div>
+                <div class="col-lg-3">
+                    <h2 class="h6 text-uppercase footer-heading">Çalışma Saatleri</h2>
+                    <div class="footer-muted">{{ restaurant_profile.working_hours|default:'Çalışma saatleri için bize ulaşın.'|linebreaksbr }}</div>
+                    {% if restaurant_profile.instagram_url or restaurant_profile.facebook_url %}<div class="d-flex gap-3 mt-3">
+                        {% if restaurant_profile.instagram_url %}<a href="{{ restaurant_profile.instagram_url }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram sayfamız (yeni sekmede)">Instagram</a>{% endif %}
+                        {% if restaurant_profile.facebook_url %}<a href="{{ restaurant_profile.facebook_url }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook sayfamız (yeni sekmede)">Facebook</a>{% endif %}
+                    </div>{% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom"><div class="container py-3 d-flex flex-column flex-sm-row justify-content-between gap-2">
+            <small>&copy; {% now 'Y' %} {{ restaurant_profile.restaurant_name|default:'Lokanta' }}. Tüm hakları saklıdır.</small>
+            <small><a href="{% url 'robots_txt' %}">Robots</a> · <a href="{% url 'sitemap' %}">Site Haritası</a></small>
+        </div></div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

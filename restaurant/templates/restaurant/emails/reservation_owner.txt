@@ -1,0 +1,11 @@
+Yeni bir rezervasyon talebi alındı.
+
+Ad soyad: {{ reservation.full_name }}
+Telefon: {{ reservation.phone }}
+E-posta: {{ reservation.email|default:"Belirtilmedi" }}
+Tarih: {{ reservation.reservation_date|date:"d.m.Y" }}
+Saat: {{ reservation.reservation_time|time:"H:i" }}
+Kişi sayısı: {{ reservation.guest_count }}
+Not: {{ reservation.note|default:"Belirtilmedi" }}
+
+Talep durumu: Bekliyor

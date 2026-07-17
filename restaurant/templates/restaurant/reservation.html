@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Rezervasyon{% endblock %}
+{% block meta_description %}Masa rezervasyonu talebinizi güvenli formumuz üzerinden iletin; onay için sizinle iletişime geçelim.{% endblock %}
+{% block og_title %}Masa Rezervasyonu | {{ restaurant_profile.restaurant_name|default:'Lokanta' }}{% endblock %}
+{% block content %}
+<header class="page-section pb-4"><div class="container text-center"><p class="section-kicker mb-2">Sofranız hazır</p><h1 class="display-4 fw-bold">Masa Rezervasyonu</h1><p class="lead section-intro mx-auto">Talebinizi iletin, uygunluğu kontrol edip onay için sizinle iletişime geçelim.</p></div></header>
+<section class="container page-section pt-4" aria-labelledby="reservation-form-title">
+    {% for message in messages %}<div class="alert alert-success mx-auto reservation-form-width" role="status" aria-live="polite">{{ message }}</div>{% endfor %}
+    <div class="row justify-content-center"><div class="col-lg-8"><div class="form-card card border-0"><div class="card-body p-4 p-md-5">
+        <h2 id="reservation-form-title" class="h3 mb-2">Rezervasyon Bilgileri</h2><p class="form-hint mb-4">Yıldızlı alanlar zorunludur. Talebiniz otomatik onaylanmaz.</p>
+        <form method="post" action="{% url 'restaurant:reservation' %}" novalidate>{% csrf_token %}<div class="honeypot" aria-hidden="true">{{ form.website }}</div>
+            {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="row g-3">{% for field in form %}{% if field.name != 'website' %}<div class="{% if field.name == 'note' %}col-12{% else %}col-md-6{% endif %}"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger" aria-hidden="true">*</span><span class="visually-hidden"> zorunlu</span>{% endif %}</label>{{ field }}{% for error in field.errors %}<div class="invalid-feedback d-block" role="alert">{{ error }}</div>{% endfor %}</div>{% endif %}{% endfor %}</div>
+            <p class="form-text mt-3">Gönderiminiz bir rezervasyon talebidir; otomatik onay anlamına gelmez.</p><button class="btn btn-brand btn-lg mt-2" type="submit">Rezervasyon Talebi Gönder</button>
+        </form>
+    </div></div></div></div>
+</section>
+{% endblock %}

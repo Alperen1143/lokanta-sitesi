@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
+  <title id="title">Lokanta varsayılan yemek görseli</title>
+  <desc id="desc">Tabak ve çatal kaşık çizimi</desc>
+  <rect width="800" height="500" fill="#ead9bb"/>
+  <circle cx="400" cy="250" r="145" fill="#fffaf0" stroke="#d99b2b" stroke-width="16"/>
+  <circle cx="400" cy="250" r="85" fill="none" stroke="#d99b2b" stroke-width="8" opacity=".55"/>
+  <path d="M180 125v250M145 125v90q0 45 35 45t35-45v-90M620 125v250M585 125q0 145 35 145" fill="none" stroke="#725b39" stroke-width="18" stroke-linecap="round"/>
+  <text x="400" y="460" text-anchor="middle" font-family="sans-serif" font-size="38" font-weight="700" fill="#725b39">LOKANTA</text>
+</svg>

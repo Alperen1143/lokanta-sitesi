@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Tarihçe{% endblock %}
+{% block meta_description %}{{ restaurant_profile.restaurant_name|default:'Lokanta' }} restoranının geçmişten bugüne uzanan hikâyesini keşfedin.{% endblock %}
+{% block og_title %}Tarihçe | {{ restaurant_profile.restaurant_name|default:'Lokanta' }}{% endblock %}
+{% block content %}<header class="page-section section-soft"><div class="container"><p class="section-kicker mb-2">Geçmişten bugüne</p><h1 class="display-4 fw-bold">Tarihçemiz</h1><p class="lead section-intro">Nesiller boyunca korunan tarifler ve değişmeyen sofra kültürü.</p></div></header><section class="page-section"><div class="container"><article class="profile-copy fs-5">{{ restaurant_profile.history_text|default:'Küçük bir aile sofrasında başlayan hikâyemiz, nesilden nesile aktarılan tariflerle bugünlere ulaştı.'|linebreaks }}</article><a class="btn btn-outline-brand mt-4" href="{% url 'restaurant:about' %}">Bizi Daha Yakından Tanıyın</a></div></section>{% endblock %}

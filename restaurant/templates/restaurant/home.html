@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static restaurant_tags %}
+{% block title %}Ana Sayfa{% endblock %}
+{% block meta_description %}{{ restaurant_profile.short_description|default:'Geleneksel Türk mutfağı, özenli servis ve sıcak bir sofra deneyimi.'|truncatechars:160 }}{% endblock %}
+{% block og_title %}{{ restaurant_profile.restaurant_name|default:'Lokanta' }} | Geleneksel Lezzetler{% endblock %}
+{% block content %}
+<section class="hero position-relative overflow-hidden">
+    {% if restaurant_profile.hero_image %}
+        <img class="hero-image" src="{{ restaurant_profile.hero_image.url }}" alt="{{ restaurant_profile.restaurant_name|default:'Lokanta' }} sofrasından bir görünüm" fetchpriority="high">
+    {% else %}
+        <img class="hero-image" src="{% static 'images/hero-default.svg' %}" alt="" role="presentation" fetchpriority="high">
+    {% endif %}
+    <div class="hero-overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center">
+        <div class="container py-5 text-white">
+            <div class="hero-content">
+                <p class="section-kicker text-warning mb-3">Gelenekten sofranıza</p>
+                <h1 class="fw-bold mb-4">{{ restaurant_profile.restaurant_name|default:'Lokanta' }}</h1>
+                <p class="lead mb-4">{{ restaurant_profile.short_description|default:'Geleneksel tarifler, mevsimin en taze ürünleri ve samimi bir sofra.' }}</p>
+                <div class="d-flex flex-column flex-sm-row gap-3">
+                    <a class="btn btn-brand btn-lg" href="{% url 'restaurant:reservation' %}">Masa Ayırtın</a>
+                    <a class="btn btn-outline-light btn-lg" href="{% url 'restaurant:menu' %}">Menüyü İnceleyin</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="page-section" aria-labelledby="featured-title">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+            <div><p class="section-kicker mb-2">Şefin seçimi</p><h2 id="featured-title" class="section-heading mb-0">Öne çıkan lezzetler</h2></div>
+            <a class="btn btn-outline-brand" href="{% url 'restaurant:menu' %}">Tüm Menüyü Görün</a>
+        </div>
+        {% if featured_items %}<div class="row row-cols-1 row-cols-md-3 g-4">
+            {% for item in featured_items %}<div class="col"><article class="card menu-card h-100">
+                {% if item.image %}<img src="{{ item.image.url }}" class="menu-card-image" alt="{{ item.name }}" loading="lazy" width="640" height="420">{% else %}<img src="{% static 'images/menu-default.svg' %}" class="menu-card-image" alt="" role="presentation" loading="lazy" width="640" height="420">{% endif %}
+                <div class="card-body d-flex flex-column p-4"><span class="section-kicker mb-2">{{ item.category.name }}</span><h3 class="h4">{{ item.name }}</h3>{% if item.description %}<p class="text-secondary">{{ item.description|truncatewords:20 }}</p>{% endif %}<p class="menu-price fs-5 fw-bold mt-auto mb-0">{{ item.price|turkish_lira }}</p></div>
+            </article></div>{% endfor %}
+        </div>{% else %}<div class="alert alert-info">Öne çıkan lezzetlerimiz yakında burada.</div>{% endif %}
+    </div>
+</section>
+
+<section class="page-section section-soft" aria-labelledby="story-title"><div class="container"><div class="row align-items-center g-5">
+    <div class="col-lg-7"><p class="section-kicker mb-2">Hikâyemiz</p><h2 id="story-title" class="section-heading">Geçmişten bugüne aynı özen</h2><div class="section-intro fs-5">{{ restaurant_profile.history_text|default:'Küçük bir aile sofrasında başlayan hikâyemiz, nesilden nesile aktarılan tariflerle bugünlere ulaştı.'|truncatewords_html:55|linebreaks }}</div><a class="btn btn-outline-brand mt-2" href="{% url 'restaurant:history' %}">Tarihçemizi Okuyun</a></div>
+    <div class="col-lg-5"><div class="feature-card card border-0 p-4 p-md-5"><span class="contact-icon mb-3" aria-hidden="true">⏱</span><h2 class="h3">Çalışma Saatleri</h2><div class="fs-5 text-secondary">{{ restaurant_profile.working_hours|default:'Güncel çalışma saatleri için bizimle iletişime geçin.'|linebreaks }}</div></div></div>
+</div></div></section>
+
+<section class="page-section"><div class="container"><div class="cta-panel p-4 p-md-5"><div class="row align-items-center g-4"><div class="col-lg-8"><p class="section-kicker text-warning mb-2">Sofranız hazır</p><h2 class="section-heading mb-2">Birlikte güzel bir sofra kuralım</h2><p class="mb-0 text-white-50 fs-5">Rezervasyon talebinizi birkaç adımda iletin; onay için sizinle iletişime geçelim.</p></div><div class="col-lg-4 d-flex flex-column flex-sm-row flex-lg-column gap-2"><a class="btn btn-brand btn-lg" href="{% url 'restaurant:reservation' %}">Rezervasyon Yapın</a><a class="btn btn-outline-light" href="{% url 'restaurant:contact' %}">Bize Ulaşın</a></div></div></div></div></section>
+
+<section class="page-section pt-0" aria-labelledby="home-contact-title"><div class="container"><div class="row g-4">
+    <div class="col-md-4"><div class="feature-card card border-0 h-100 p-4"><span class="contact-icon mb-3" aria-hidden="true">☎</span><h2 id="home-contact-title" class="h4">Telefon</h2>{% if restaurant_profile.phone %}<a href="{{ restaurant_profile.phone_href }}">{{ restaurant_profile.phone }}</a>{% else %}<p class="text-secondary mb-0">Telefon bilgisi yakında eklenecek.</p>{% endif %}</div></div>
+    <div class="col-md-4"><div class="feature-card card border-0 h-100 p-4"><span class="contact-icon mb-3" aria-hidden="true">⌖</span><h2 class="h4">Adres</h2><div class="text-secondary">{{ restaurant_profile.address|default:'Adres bilgisi yakında eklenecek.'|linebreaksbr }}</div></div></div>
+    <div class="col-md-4"><div class="feature-card card border-0 h-100 p-4"><span class="contact-icon mb-3" aria-hidden="true">✉</span><h2 class="h4">İletişim</h2>{% if restaurant_profile.email %}<a href="mailto:{{ restaurant_profile.email }}">{{ restaurant_profile.email }}</a>{% else %}<a href="{% url 'restaurant:contact' %}">İletişim formuna gidin</a>{% endif %}</div></div>
+</div></div></section>
+{% endblock %}

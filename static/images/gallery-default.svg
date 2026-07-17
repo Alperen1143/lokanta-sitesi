@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title desc">
+  <title id="title">Galeri görseli bulunamadı</title>
+  <desc id="desc">Dekoratif dağ ve güneş çizimi</desc>
+  <rect width="800" height="600" fill="#ead9bb"/>
+  <circle cx="610" cy="155" r="65" fill="#d99b2b"/>
+  <path d="M90 500 300 245l135 155 85-95 190 195Z" fill="#725b39" opacity=".8"/>
+  <path d="M90 500 300 245l85 98 50 57 85-95 190 195Z" fill="none" stroke="#fffaf0" stroke-width="14" stroke-linejoin="round"/>
+</svg>

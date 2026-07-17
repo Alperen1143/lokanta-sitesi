@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Hakkımızda{% endblock %}
+{% block meta_description %}{{ restaurant_profile.restaurant_name|default:'Lokanta' }} mutfağının değerlerini, ürün yaklaşımını ve sofra kültürünü tanıyın.{% endblock %}
+{% block og_title %}Hakkımızda | {{ restaurant_profile.restaurant_name|default:'Lokanta' }}{% endblock %}
+{% block content %}<header class="page-section section-soft"><div class="container"><p class="section-kicker mb-2">Bizi tanıyın</p><h1 class="display-4 fw-bold">Hakkımızda</h1><p class="lead section-intro">İyi malzeme, doğru teknik ve içten misafirperverlik.</p></div></header><section class="page-section"><div class="container"><div class="profile-copy fs-5">{{ restaurant_profile.about_text|default:'İyi yemeğin iyi malzeme, sabır ve paylaşma kültürüyle başladığına inanıyoruz.'|linebreaks }}</div><a class="btn btn-brand mt-4" href="{% url 'restaurant:reservation' %}">Soframıza Katılın</a></div></section>{% endblock %}

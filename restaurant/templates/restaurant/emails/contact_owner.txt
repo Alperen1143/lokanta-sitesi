@@ -1,0 +1,9 @@
+Yeni bir iletişim mesajı alındı.
+
+Ad soyad: {{ contact_message.full_name }}
+Telefon: {{ contact_message.phone|default:"Belirtilmedi" }}
+E-posta: {{ contact_message.email|default:"Belirtilmedi" }}
+Konu: {{ contact_message.subject|default:"Konusuz" }}
+
+Mesaj:
+{{ contact_message.message }}
