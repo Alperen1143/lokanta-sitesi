@@ -8,7 +8,8 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from .forms import ContactMessageForm, ReservationForm
-from .models import GalleryImage, MenuCategory, MenuItem, Reservation
+from .models import GalleryImage, MenuCategory, MenuItem, Reservation, RestaurantProfile
+from .site_content import build_site_content
 
 
 def home(request):
@@ -68,7 +69,10 @@ def contact(request):
             if request.session.get('last_contact_fingerprint') != fingerprint:
                 form.save()
                 request.session['last_contact_fingerprint'] = fingerprint
-            messages.success(request, 'Mesajınız başarıyla gönderildi. Teşekkür ederiz.')
+            profile = RestaurantProfile.objects.first()
+            messages.success(
+                request, build_site_content(profile)['contact_success_message']
+            )
             return redirect('restaurant:contact')
     else:
         form = ContactMessageForm()
@@ -108,9 +112,9 @@ def reservation(request):
                     ).exists()
                     form.save()
                 request.session['last_reservation_fingerprint'] = fingerprint
+            profile = RestaurantProfile.objects.first()
             messages.success(
-                request,
-                'Rezervasyon talebiniz alınmıştır, onay için sizinle iletişime geçilecektir.',
+                request, build_site_content(profile)['reservation_success_message']
             )
             return redirect('restaurant:reservation')
     else:

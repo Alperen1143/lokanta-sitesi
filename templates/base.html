@@ -6,12 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="{% block meta_description %}{{ default_meta_description|truncatechars:160 }}{% endblock %}">
     <meta name="theme-color" content="#17211b">
-    <title>{% block title %}Ana Sayfa{% endblock %} | {{ restaurant_profile.restaurant_name|default:'Lokanta' }}</title>
+    <title>{% block title %}Ana Sayfa{% endblock %} | {{ site_content.restaurant_name }}</title>
     <link rel="canonical" href="{{ canonical_url }}">
     <meta property="og:locale" content="tr_TR">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="{{ restaurant_profile.restaurant_name|default:'Lokanta' }}">
-    <meta property="og:title" content="{% block og_title %}{{ restaurant_profile.restaurant_name|default:'Lokanta' }}{% endblock %}">
+    <meta property="og:site_name" content="{{ site_content.restaurant_name }}">
+    <meta property="og:title" content="{% block og_title %}{{ site_content.restaurant_name }}{% endblock %}">
     <meta property="og:description" content="{{ default_meta_description|truncatechars:200 }}">
     <meta property="og:url" content="{{ canonical_url }}">
     {% if restaurant_profile.hero_image %}<meta property="og:image" content="{{ site_url }}{{ restaurant_profile.hero_image.url }}">{% endif %}
@@ -22,7 +22,7 @@
     {
       "@context": "https://schema.org",
       "@type": "Restaurant",
-      "name": "{{ restaurant_profile.restaurant_name|default:'Lokanta'|escapejs }}",
+      "name": "{{ site_content.restaurant_name|escapejs }}",
       "url": "{{ site_url|escapejs }}",
       "description": "{{ default_meta_description|striptags|escapejs }}"{% if restaurant_profile.phone %},
       "telephone": "{{ restaurant_profile.phone|escapejs }}"{% endif %}{% if restaurant_profile.email %},
@@ -40,7 +40,7 @@
         <div class="container">
             <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{% url 'restaurant:home' %}">
                 {% if restaurant_profile.logo %}<img class="navbar-logo" src="{{ restaurant_profile.logo.url }}" alt="" width="40" height="40">{% endif %}
-                <span>{{ restaurant_profile.restaurant_name|default:'Lokanta' }}</span>
+                <span>{{ site_content.restaurant_name }}</span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Menüyü aç veya kapat">
                 <span class="navbar-toggler-icon"></span>
@@ -65,11 +65,11 @@
         <div class="container py-5">
             <div class="row g-4">
                 <div class="col-lg-4">
-                    <h2 class="h4 text-white">{{ restaurant_profile.restaurant_name|default:'Lokanta' }}</h2>
-                    <p class="footer-muted mb-0">{{ restaurant_profile.short_description|default:'Geleneksel tatları özenli bir sofrada buluşturuyoruz.' }}</p>
+                    <h2 class="h4 text-white">{{ site_content.restaurant_name }}</h2>
+                    <p class="footer-muted mb-0">{{ site_content.footer_description }}</p>
                 </div>
                 <div class="col-6 col-lg-2">
-                    <h2 class="h6 text-uppercase footer-heading">Bağlantılar</h2>
+                    <h2 class="h6 text-uppercase footer-heading">{{ site_content.footer_links_title }}</h2>
                     <ul class="list-unstyled footer-links mb-0">
                         <li><a href="{% url 'restaurant:menu' %}">Menü</a></li>
                         <li><a href="{% url 'restaurant:gallery' %}">Galeri</a></li>
@@ -77,13 +77,13 @@
                     </ul>
                 </div>
                 <div class="col-6 col-lg-3">
-                    <h2 class="h6 text-uppercase footer-heading">İletişim</h2>
+                    <h2 class="h6 text-uppercase footer-heading">{{ site_content.footer_contact_title }}</h2>
                     {% if restaurant_profile.address %}<address class="footer-muted mb-2">{{ restaurant_profile.address|linebreaksbr }}</address>{% endif %}
                     {% if restaurant_profile.phone %}<p class="mb-1"><a href="{{ restaurant_profile.phone_href }}">{{ restaurant_profile.phone }}</a></p>{% endif %}
                     {% if restaurant_profile.email %}<p class="mb-0"><a href="mailto:{{ restaurant_profile.email }}">{{ restaurant_profile.email }}</a></p>{% endif %}
                 </div>
                 <div class="col-lg-3">
-                    <h2 class="h6 text-uppercase footer-heading">Çalışma Saatleri</h2>
+                    <h2 class="h6 text-uppercase footer-heading">{{ site_content.footer_hours_title }}</h2>
                     <div class="footer-muted">{{ restaurant_profile.working_hours|default:'Çalışma saatleri için bize ulaşın.'|linebreaksbr }}</div>
                     {% if restaurant_profile.instagram_url or restaurant_profile.facebook_url %}<div class="d-flex gap-3 mt-3">
                         {% if restaurant_profile.instagram_url %}<a href="{{ restaurant_profile.instagram_url }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram sayfamız (yeni sekmede)">Instagram</a>{% endif %}
@@ -93,7 +93,7 @@
             </div>
         </div>
         <div class="footer-bottom"><div class="container py-3 d-flex flex-column flex-sm-row justify-content-between gap-2">
-            <small>&copy; {% now 'Y' %} {{ restaurant_profile.restaurant_name|default:'Lokanta' }}. Tüm hakları saklıdır.</small>
+            <small>&copy; {% now 'Y' %} {{ site_content.restaurant_name }}. {{ site_content.footer_copyright_text }}</small>
             <small><a href="{% url 'robots_txt' %}">Robots</a> · <a href="{% url 'sitemap' %}">Site Haritası</a></small>
         </div></div>
     </footer>

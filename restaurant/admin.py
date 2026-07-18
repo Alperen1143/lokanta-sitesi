@@ -1,4 +1,6 @@
+from django import forms
 from django.contrib import admin
+from django.db import models
 from django.utils.html import format_html
 
 from .models import (
@@ -39,19 +41,79 @@ class MenuItemAdmin(admin.ModelAdmin):
 @admin.register(RestaurantProfile)
 class RestaurantProfileAdmin(admin.ModelAdmin):
     fieldsets = (
-        ('Temel bilgiler', {
-            'fields': ('restaurant_name', 'logo', 'hero_image', 'short_description'),
+        ('1. Genel bilgiler', {
+            'fields': (
+                'restaurant_name', 'logo', 'phone', 'whatsapp_phone', 'email',
+                'address', 'working_hours', 'map_url', 'map_embed_url',
+            ),
         }),
-        ('Kurumsal içerik', {'fields': ('about_text', 'history_text')}),
-        ('İletişim', {
-            'fields': ('phone', 'whatsapp_phone', 'email', 'address', 'working_hours'),
+        ('2. Ana sayfa', {
+            'fields': (
+                'home_badge', 'home_title', 'home_description',
+                'home_primary_button_text', 'home_secondary_button_text',
+                'hero_image', 'home_featured_title', 'home_history_title',
+                'home_history_summary', 'home_reservation_title',
+                'home_reservation_text', 'home_contact_title',
+            ),
         }),
-        ('Sosyal medya ve harita', {
-            'fields': ('instagram_url', 'facebook_url', 'map_url', 'map_embed_url'),
+        ('3. Menü sayfası', {
+            'fields': ('menu_badge', 'menu_title', 'menu_subtitle', 'menu_empty_message'),
+            'classes': ('collapse',),
         }),
-        ('Kayıt bilgisi', {'fields': ('updated_at',)}),
+        ('4. Tarihçe sayfası', {
+            'fields': (
+                'history_badge', 'history_title', 'history_subtitle',
+                'history_text', 'history_button_text',
+            ),
+            'classes': ('collapse',),
+        }),
+        ('5. Hakkımızda sayfası', {
+            'fields': (
+                'about_badge', 'about_title', 'about_subtitle',
+                'about_text', 'about_button_text',
+            ),
+            'classes': ('collapse',),
+        }),
+        ('6. Galeri sayfası', {
+            'fields': (
+                'gallery_badge', 'gallery_title', 'gallery_subtitle',
+                'gallery_empty_message',
+            ),
+            'classes': ('collapse',),
+        }),
+        ('7. İletişim sayfası', {
+            'fields': (
+                'contact_badge', 'contact_title', 'contact_subtitle',
+                'contact_form_title', 'contact_success_message',
+            ),
+            'classes': ('collapse',),
+        }),
+        ('8. Rezervasyon sayfası', {
+            'fields': (
+                'reservation_badge', 'reservation_title', 'reservation_subtitle',
+                'reservation_form_title', 'reservation_success_message',
+            ),
+            'classes': ('collapse',),
+        }),
+        ('9. Footer ve sosyal medya', {
+            'fields': (
+                'footer_description', 'footer_links_title', 'footer_contact_title',
+                'footer_hours_title', 'footer_copyright_text',
+                'instagram_url', 'facebook_url',
+            ),
+            'classes': ('collapse',),
+        }),
+        ('10. SEO ve teknik alanlar', {
+            'fields': ('short_description', 'updated_at'),
+            'classes': ('collapse',),
+        }),
     )
     readonly_fields = ('updated_at',)
+    formfield_overrides = {
+        models.TextField: {
+            'widget': forms.Textarea(attrs={'rows': 5, 'style': 'max-width: 900px;'}),
+        },
+    }
 
     def has_add_permission(self, request):
         return not RestaurantProfile.objects.exists()

@@ -211,6 +211,32 @@ class RestaurantProfileAdminTests(TestCase):
         self.assertFalse(profile_admin.has_add_permission(None))
         self.assertIn('updated_at', profile_admin.readonly_fields)
 
+    def test_profile_admin_fieldsets_contain_all_content_sections(self):
+        profile_admin = admin.site._registry[RestaurantProfile]
+        section_names = [name for name, options in profile_admin.fieldsets]
+        all_fields = {
+            field
+            for _name, options in profile_admin.fieldsets
+            for field in options['fields']
+        }
+
+        self.assertEqual(
+            section_names,
+            [
+                '1. Genel bilgiler', '2. Ana sayfa', '3. Menü sayfası',
+                '4. Tarihçe sayfası', '5. Hakkımızda sayfası',
+                '6. Galeri sayfası', '7. İletişim sayfası',
+                '8. Rezervasyon sayfası', '9. Footer ve sosyal medya',
+                '10. SEO ve teknik alanlar',
+            ],
+        )
+        for field in (
+            'home_title', 'menu_title', 'history_text', 'about_text',
+            'gallery_title', 'contact_success_message',
+            'reservation_success_message', 'footer_description',
+        ):
+            self.assertIn(field, all_fields)
+
 
 class RestaurantProfilePageTests(TestCase):
     @classmethod
@@ -264,11 +290,137 @@ class RestaurantProfilePageTests(TestCase):
 
 class RestaurantProfileFallbackTests(TestCase):
     def test_pages_work_without_a_profile_and_use_defaults(self):
-        for page in ('home', 'about', 'history', 'contact'):
+        expected = {
+            'home': 'Gelenekten sofranıza',
+            'menu': 'Mevsiminde ve özenli',
+            'history': 'Geçmişten bugüne',
+            'about': 'Bizi tanıyın',
+            'gallery': 'Soframızdan kareler',
+            'contact': 'Bize ulaşın',
+            'reservation': 'Sofranız hazır',
+        }
+        for page, fallback_text in expected.items():
             with self.subTest(page=page):
                 response = self.client.get(reverse(f'restaurant:{page}'))
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, 'Lokanta')
+                self.assertContains(response, fallback_text)
+
+
+class ManagedSiteContentTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.profile = RestaurantProfile.objects.create(
+            restaurant_name='Yönetilebilir Lokanta',
+            phone='0212 000 11 22',
+            address='Yönetilebilir Adres',
+            working_hours='Yönetilebilir Saatler',
+            home_badge='Özel Ana Etiket',
+            home_title='Özel Ana Başlık',
+            home_description='Özel Ana Açıklama',
+            home_primary_button_text='Özel Ana Buton',
+            home_secondary_button_text='Özel İkinci Buton',
+            home_featured_title='Özel Yemek Başlığı',
+            home_history_title='Özel Kısa Tarihçe Başlığı',
+            home_history_summary='Özel Kısa Tarihçe Metni',
+            home_reservation_title='Özel CTA Başlığı',
+            home_reservation_text='Özel CTA Metni',
+            home_contact_title='Özel Ana İletişim Başlığı',
+            menu_badge='Özel Menü Etiketi',
+            menu_title='Özel Menü Başlığı',
+            menu_subtitle='Özel Menü Alt Metni',
+            menu_empty_message='Özel Boş Menü Mesajı',
+            history_badge='Özel Tarihçe Etiketi',
+            history_title='Özel Tarihçe Başlığı',
+            history_subtitle='Özel Tarihçe Alt Metni',
+            history_text='Özel Uzun Tarihçe Metni',
+            history_button_text='Özel Tarihçe Butonu',
+            about_badge='Özel Hakkımızda Etiketi',
+            about_title='Özel Hakkımızda Başlığı',
+            about_subtitle='Özel Hakkımızda Alt Metni',
+            about_text='Özel Hakkımızda Metni',
+            about_button_text='Özel Hakkımızda Butonu',
+            gallery_badge='Özel Galeri Etiketi',
+            gallery_title='Özel Galeri Başlığı',
+            gallery_subtitle='Özel Galeri Alt Metni',
+            gallery_empty_message='Özel Boş Galeri Mesajı',
+            contact_badge='Özel İletişim Etiketi',
+            contact_title='Özel İletişim Başlığı',
+            contact_subtitle='Özel İletişim Alt Metni',
+            contact_form_title='Özel İletişim Formu',
+            contact_success_message='Özel iletişim başarı mesajı.',
+            reservation_badge='Özel Rezervasyon Etiketi',
+            reservation_title='Özel Rezervasyon Başlığı',
+            reservation_subtitle='Özel Rezervasyon Alt Metni',
+            reservation_form_title='Özel Rezervasyon Formu',
+            reservation_success_message='Özel rezervasyon başarı mesajı.',
+            footer_description='Özel Footer Açıklaması',
+            footer_links_title='Özel Footer Bağlantılar',
+            footer_contact_title='Özel Footer İletişim',
+            footer_hours_title='Özel Footer Saatler',
+            footer_copyright_text='Özel Telif Metni',
+        )
+
+    def test_page_specific_and_footer_content_comes_from_profile(self):
+        page_expectations = {
+            'home': (
+                'Özel Ana Etiket', 'Özel Ana Başlık', 'Özel Ana Açıklama',
+                'Özel Ana Buton', 'Özel İkinci Buton', 'Özel Yemek Başlığı',
+                'Özel Kısa Tarihçe Başlığı', 'Özel Kısa Tarihçe Metni',
+                'Özel CTA Başlığı', 'Özel CTA Metni', 'Özel Ana İletişim Başlığı',
+            ),
+            'menu': ('Özel Menü Etiketi', 'Özel Menü Başlığı', 'Özel Menü Alt Metni', 'Özel Boş Menü Mesajı'),
+            'history': ('Özel Tarihçe Etiketi', 'Özel Tarihçe Başlığı', 'Özel Tarihçe Alt Metni', 'Özel Uzun Tarihçe Metni', 'Özel Tarihçe Butonu'),
+            'about': ('Özel Hakkımızda Etiketi', 'Özel Hakkımızda Başlığı', 'Özel Hakkımızda Alt Metni', 'Özel Hakkımızda Metni', 'Özel Hakkımızda Butonu'),
+            'gallery': ('Özel Galeri Etiketi', 'Özel Galeri Başlığı', 'Özel Galeri Alt Metni', 'Özel Boş Galeri Mesajı'),
+            'contact': ('Özel İletişim Etiketi', 'Özel İletişim Başlığı', 'Özel İletişim Alt Metni', 'Özel İletişim Formu'),
+            'reservation': ('Özel Rezervasyon Etiketi', 'Özel Rezervasyon Başlığı', 'Özel Rezervasyon Alt Metni', 'Özel Rezervasyon Formu'),
+        }
+        for page, texts in page_expectations.items():
+            with self.subTest(page=page):
+                response = self.client.get(reverse(f'restaurant:{page}'))
+                self.assertEqual(response.status_code, 200)
+                for text in texts:
+                    self.assertContains(response, text)
+                self.assertContains(response, 'Özel Footer Açıklaması')
+                self.assertContains(response, 'Özel Footer Bağlantılar')
+                self.assertContains(response, 'Özel Footer İletişim')
+                self.assertContains(response, 'Özel Footer Saatler')
+                self.assertContains(response, 'Özel Telif Metni')
+
+    def test_custom_contact_success_message_is_used(self):
+        response = self.client.post(
+            reverse('restaurant:contact'),
+            {
+                'full_name': 'İçerik Testi', 'phone': '555',
+                'email': '', 'subject': '', 'message': 'Merhaba', 'website': '',
+            },
+        )
+        self.assertRedirects(
+            response, reverse('restaurant:contact'), fetch_redirect_response=False
+        )
+        self.assertContains(
+            self.client.get(reverse('restaurant:contact')),
+            'Özel iletişim başarı mesajı.',
+        )
+
+    def test_custom_reservation_success_message_is_used(self):
+        response = self.client.post(
+            reverse('restaurant:reservation'),
+            {
+                'full_name': 'İçerik Testi', 'phone': '555', 'email': '',
+                'reservation_date': (timezone.localdate() + timedelta(days=2)).isoformat(),
+                'reservation_time': '19:00', 'guest_count': 2,
+                'note': '', 'website': '',
+            },
+        )
+        self.assertRedirects(
+            response, reverse('restaurant:reservation'), fetch_redirect_response=False
+        )
+        self.assertContains(
+            self.client.get(reverse('restaurant:reservation')),
+            'Özel rezervasyon başarı mesajı.',
+        )
 
 
 class GalleryImageModelTests(TestCase):

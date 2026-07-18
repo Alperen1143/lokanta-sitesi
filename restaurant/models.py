@@ -113,6 +113,96 @@ class RestaurantProfile(models.Model):
     facebook_url = models.URLField('Facebook adresi', blank=True)
     map_url = models.URLField('harita adresi', blank=True)
     map_embed_url = models.URLField('harita yerleştirme adresi', blank=True)
+
+    home_badge = models.CharField('ana sayfa etiketi', max_length=100, blank=True)
+    home_title = models.CharField('ana sayfa başlığı', max_length=200, blank=True)
+    home_description = models.TextField('ana sayfa açıklaması', blank=True)
+    home_primary_button_text = models.CharField(
+        'ana buton metni', max_length=80, blank=True
+    )
+    home_secondary_button_text = models.CharField(
+        'ikincil buton metni', max_length=80, blank=True
+    )
+    home_featured_title = models.CharField(
+        'öne çıkan yemekler başlığı', max_length=160, blank=True
+    )
+    home_history_title = models.CharField(
+        'kısa tarihçe başlığı', max_length=160, blank=True
+    )
+    home_history_summary = models.TextField('kısa tarihçe metni', blank=True)
+    home_reservation_title = models.CharField(
+        'rezervasyon çağrısı başlığı', max_length=160, blank=True
+    )
+    home_reservation_text = models.TextField('rezervasyon çağrısı metni', blank=True)
+    home_contact_title = models.CharField(
+        'iletişim bölümü başlığı', max_length=160, blank=True
+    )
+
+    menu_badge = models.CharField('menü etiketi', max_length=100, blank=True)
+    menu_title = models.CharField('menü başlığı', max_length=160, blank=True)
+    menu_subtitle = models.TextField('menü alt açıklaması', blank=True)
+    menu_empty_message = models.CharField(
+        'boş menü mesajı', max_length=250, blank=True
+    )
+
+    history_badge = models.CharField('tarihçe etiketi', max_length=100, blank=True)
+    history_title = models.CharField('tarihçe başlığı', max_length=160, blank=True)
+    history_subtitle = models.TextField('tarihçe alt açıklaması', blank=True)
+    history_button_text = models.CharField(
+        'tarihçe buton metni', max_length=80, blank=True
+    )
+
+    about_badge = models.CharField('hakkımızda etiketi', max_length=100, blank=True)
+    about_title = models.CharField('hakkımızda başlığı', max_length=160, blank=True)
+    about_subtitle = models.TextField('hakkımızda alt açıklaması', blank=True)
+    about_button_text = models.CharField(
+        'hakkımızda buton metni', max_length=80, blank=True
+    )
+
+    gallery_badge = models.CharField('galeri etiketi', max_length=100, blank=True)
+    gallery_title = models.CharField('galeri başlığı', max_length=160, blank=True)
+    gallery_subtitle = models.TextField('galeri alt açıklaması', blank=True)
+    gallery_empty_message = models.CharField(
+        'boş galeri mesajı', max_length=250, blank=True
+    )
+
+    contact_badge = models.CharField('iletişim etiketi', max_length=100, blank=True)
+    contact_title = models.CharField('iletişim başlığı', max_length=160, blank=True)
+    contact_subtitle = models.TextField('iletişim alt açıklaması', blank=True)
+    contact_form_title = models.CharField(
+        'iletişim formu başlığı', max_length=160, blank=True
+    )
+    contact_success_message = models.CharField(
+        'iletişim başarı mesajı', max_length=250, blank=True
+    )
+
+    reservation_badge = models.CharField(
+        'rezervasyon etiketi', max_length=100, blank=True
+    )
+    reservation_title = models.CharField(
+        'rezervasyon başlığı', max_length=160, blank=True
+    )
+    reservation_subtitle = models.TextField('rezervasyon alt açıklaması', blank=True)
+    reservation_form_title = models.CharField(
+        'rezervasyon formu başlığı', max_length=160, blank=True
+    )
+    reservation_success_message = models.CharField(
+        'rezervasyon başarı mesajı', max_length=250, blank=True
+    )
+
+    footer_description = models.TextField('footer açıklaması', blank=True)
+    footer_links_title = models.CharField(
+        'footer bağlantılar başlığı', max_length=100, blank=True
+    )
+    footer_contact_title = models.CharField(
+        'footer iletişim başlığı', max_length=100, blank=True
+    )
+    footer_hours_title = models.CharField(
+        'footer çalışma saatleri başlığı', max_length=100, blank=True
+    )
+    footer_copyright_text = models.CharField(
+        'footer telif metni', max_length=200, blank=True
+    )
     updated_at = models.DateTimeField('güncellenme tarihi', auto_now=True)
 
     class Meta:

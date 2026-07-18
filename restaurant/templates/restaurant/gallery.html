@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}Galeri{% endblock %}
-{% block meta_description %}Mekânımızdan, mutfağımızdan, yemeklerimizden ve etkinliklerimizden seçilmiş fotoğrafları inceleyin.{% endblock %}
-{% block og_title %}Galeri | {{ restaurant_profile.restaurant_name|default:'Lokanta' }}{% endblock %}
+{% block title %}{{ site_content.gallery_title }}{% endblock %}
+{% block meta_description %}{{ site_content.gallery_subtitle|truncatechars:160 }}{% endblock %}
+{% block og_title %}{{ site_content.gallery_title }} | {{ site_content.restaurant_name }}{% endblock %}
 {% block content %}
-<header class="page-section pb-4"><div class="container text-center"><p class="section-kicker mb-2">Soframızdan kareler</p><h1 class="display-4 fw-bold">Galeri</h1><p class="lead section-intro mx-auto">Mutfağımızdan, mekânımızdan ve etkinliklerimizden seçkiler.</p></div></header>
+<header class="page-section pb-4"><div class="container text-center"><p class="section-kicker mb-2">{{ site_content.gallery_badge }}</p><h1 class="display-4 fw-bold">{{ site_content.gallery_title }}</h1><p class="lead section-intro mx-auto">{{ site_content.gallery_subtitle }}</p></div></header>
 <section class="container page-section pt-4" aria-label="Fotoğraf galerisi">
 {% if images %}<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
 {% for gallery_image in images %}<div class="col"><article class="card gallery-card h-100">
@@ -19,6 +19,6 @@
         <div class="modal-body text-center p-2 p-md-4">{% if gallery_image.image %}<img src="{{ gallery_image.image.url }}" class="img-fluid gallery-modal-image" alt="{{ gallery_image.title }}" loading="lazy">{% else %}<img src="{% static 'images/gallery-default.svg' %}" class="img-fluid gallery-modal-image" alt="Görsel henüz eklenmemiş" loading="lazy">{% endif %}{% if gallery_image.description %}<p class="mt-3 mb-0">{{ gallery_image.description }}</p>{% endif %}</div>
     </div></div>
 </div>{% endfor %}
-</div>{% else %}<div class="alert alert-info text-center" role="status">Galeri görsellerimiz çok yakında burada.</div>{% endif %}
+</div>{% else %}<div class="alert alert-info text-center" role="status">{{ site_content.gallery_empty_message }}</div>{% endif %}
 </section>
 {% endblock %}
