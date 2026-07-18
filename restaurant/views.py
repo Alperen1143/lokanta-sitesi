@@ -58,8 +58,10 @@ def gallery(request):
 
 
 def contact(request):
+    profile = RestaurantProfile.objects.first()
+    content = build_site_content(profile)
     if request.method == 'POST':
-        form = ContactMessageForm(request.POST)
+        form = ContactMessageForm(request.POST, site_content=content)
         if form.is_valid():
             fingerprint_source = '|'.join(
                 str(form.cleaned_data.get(field, '')).strip().casefold()
@@ -69,19 +71,20 @@ def contact(request):
             if request.session.get('last_contact_fingerprint') != fingerprint:
                 form.save()
                 request.session['last_contact_fingerprint'] = fingerprint
-            profile = RestaurantProfile.objects.first()
             messages.success(
-                request, build_site_content(profile)['contact_success_message']
+                request, content['contact_success_message']
             )
             return redirect('restaurant:contact')
     else:
-        form = ContactMessageForm()
+        form = ContactMessageForm(site_content=content)
     return render(request, 'restaurant/contact.html', {'form': form})
 
 
 def reservation(request):
+    profile = RestaurantProfile.objects.first()
+    content = build_site_content(profile)
     if request.method == 'POST':
-        form = ReservationForm(request.POST)
+        form = ReservationForm(request.POST, site_content=content)
         if form.is_valid():
             fingerprint_source = '|'.join(
                 str(form.cleaned_data.get(field, '')).strip().casefold()
@@ -112,11 +115,10 @@ def reservation(request):
                     ).exists()
                     form.save()
                 request.session['last_reservation_fingerprint'] = fingerprint
-            profile = RestaurantProfile.objects.first()
             messages.success(
-                request, build_site_content(profile)['reservation_success_message']
+                request, content['reservation_success_message']
             )
             return redirect('restaurant:reservation')
     else:
-        form = ReservationForm()
+        form = ReservationForm(site_content=content)
     return render(request, 'restaurant/reservation.html', {'form': form})

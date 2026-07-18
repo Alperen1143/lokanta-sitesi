@@ -1,29 +1,30 @@
 {% extends 'base.html' %}
-{% block title %}{{ site_content.contact_title }}{% endblock %}
-{% block meta_description %}{{ site_content.contact_subtitle|truncatechars:160 }}{% endblock %}
-{% block og_title %}{{ site_content.contact_title }} | {{ site_content.restaurant_name }}{% endblock %}
+{% block title %}{{ site_content.contact_seo_title }}{% endblock %}
+{% block meta_description %}{{ site_content.contact_meta_description|truncatechars:160 }}{% endblock %}
+{% block og_title %}{{ site_content.contact_og_title }} | {{ site_content.restaurant_name }}{% endblock %}
+{% block og_description %}{{ site_content.contact_og_description|truncatechars:200 }}{% endblock %}
 {% block content %}
 <header class="page-section pb-4"><div class="container text-center"><p class="section-kicker mb-2">{{ site_content.contact_badge }}</p><h1 class="display-4 fw-bold">{{ site_content.contact_title }}</h1><p class="lead section-intro mx-auto">{{ site_content.contact_subtitle }}</p></div></header>
 <div class="container page-section pt-4">
     {% for message in messages %}<div class="alert alert-success" role="status" aria-live="polite">{{ message }}</div>{% endfor %}
     <section class="row g-4" aria-labelledby="contact-details-title">
         <div class="col-lg-5"><div class="contact-card card h-100 border-0"><div class="card-body p-4 p-md-5">
-            <p class="section-kicker mb-2">İletişim bilgileri</p><h2 id="contact-details-title" class="h3">{{ site_content.restaurant_name }}</h2>
-            {% if restaurant_profile.phone %}<p><strong>Telefon</strong><br><a href="{{ restaurant_profile.phone_href }}">{{ restaurant_profile.phone }}</a></p>{% endif %}
-            {% if restaurant_profile.whatsapp_phone %}<p><strong>WhatsApp</strong><br><a href="{{ restaurant_profile.whatsapp_href }}" target="_blank" rel="noopener noreferrer">{{ restaurant_profile.whatsapp_phone }} <span class="visually-hidden">(yeni sekmede)</span></a></p>{% endif %}
-            {% if restaurant_profile.email %}<p><strong>E-posta</strong><br><a href="mailto:{{ restaurant_profile.email }}">{{ restaurant_profile.email }}</a></p>{% endif %}
-            {% if restaurant_profile.address %}<div><strong>Adres</strong>{{ restaurant_profile.address|linebreaks }}</div>{% endif %}
-            {% if restaurant_profile.working_hours %}<div><strong>Çalışma saatleri</strong>{{ restaurant_profile.working_hours|linebreaks }}</div>{% endif %}
-            {% if restaurant_profile.safe_map_url %}<a class="btn btn-outline-brand" href="{{ restaurant_profile.safe_map_url }}" target="_blank" rel="noopener noreferrer">Google Haritalar'da Aç <span class="visually-hidden">(yeni sekmede)</span></a>{% endif %}
+            <p class="section-kicker mb-2">{{ site_content.contact_details_badge }}</p><h2 id="contact-details-title" class="h3">{{ site_content.restaurant_name }}</h2>
+            {% if restaurant_profile.phone %}<p><strong>{{ site_content.phone_label }}</strong><br><a href="{{ restaurant_profile.phone_href }}">{{ restaurant_profile.phone }}</a></p>{% endif %}
+            {% if restaurant_profile.whatsapp_phone %}<p><strong>{{ site_content.whatsapp_label }}</strong><br><a href="{{ restaurant_profile.whatsapp_href }}" target="_blank" rel="noopener noreferrer">{{ restaurant_profile.whatsapp_phone }} <span class="visually-hidden">(yeni sekmede)</span></a></p>{% endif %}
+            {% if restaurant_profile.email %}<p><strong>{{ site_content.email_label }}</strong><br><a href="mailto:{{ restaurant_profile.email }}">{{ restaurant_profile.email }}</a></p>{% endif %}
+            {% if restaurant_profile.address %}<div><strong>{{ site_content.address_label }}</strong>{{ restaurant_profile.address|linebreaks }}</div>{% endif %}
+            {% if restaurant_profile.working_hours %}<div><strong>{{ site_content.working_hours_label }}</strong>{{ restaurant_profile.working_hours|linebreaks }}</div>{% endif %}
+            {% if restaurant_profile.safe_map_url %}<a class="btn btn-outline-brand" href="{{ restaurant_profile.safe_map_url }}" target="_blank" rel="noopener noreferrer">{{ site_content.contact_map_button_text }} <span class="visually-hidden">(yeni sekmede)</span></a>{% endif %}
         </div></div></div>
-        {% if restaurant_profile.safe_map_embed_url %}<div class="col-lg-7"><div class="ratio ratio-4x3 shadow-sm rounded-4 overflow-hidden"><iframe class="w-100 h-100 border-0" src="{{ restaurant_profile.safe_map_embed_url }}" title="{{ restaurant_profile.restaurant_name|default:'Lokanta' }} harita konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></div>{% endif %}
+        {% if restaurant_profile.safe_map_embed_url %}<div class="col-lg-7"><h2 class="h3 mb-3">{{ site_content.contact_map_title }}</h2><div class="ratio ratio-4x3 shadow-sm rounded-4 overflow-hidden"><iframe class="w-100 h-100 border-0" src="{{ restaurant_profile.safe_map_embed_url }}" title="{{ site_content.contact_map_title }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></div>{% endif %}
     </section>
     <section class="mt-5 pt-lg-4" aria-labelledby="contact-form-title"><div class="row justify-content-center"><div class="col-lg-8"><div class="form-card card border-0"><div class="card-body p-4 p-md-5">
-        <p class="section-kicker mb-2">Mesaj gönderin</p><h2 id="contact-form-title" class="h3 mb-2">{{ site_content.contact_form_title }}</h2><p class="form-hint mb-4">Ad soyad ve mesaj zorunludur. Size dönüş yapabilmemiz için telefon veya e-postadan en az birini girin.</p>
+        <p class="section-kicker mb-2">{{ site_content.contact_form_badge }}</p><h2 id="contact-form-title" class="h3 mb-2">{{ site_content.contact_form_title }}</h2><p class="form-hint mb-4">{{ site_content.contact_form_help_text }}</p>
         <form method="post" action="{% url 'restaurant:contact' %}" novalidate>{% csrf_token %}<div class="honeypot" aria-hidden="true">{{ form.website }}</div>
             {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
             <div class="row g-3">{% for field in form %}{% if field.name != 'website' %}<div class="{% if field.name == 'message' %}col-12{% else %}col-md-6{% endif %}"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger" aria-hidden="true">*</span><span class="visually-hidden"> zorunlu</span>{% endif %}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="invalid-feedback d-block" role="alert">{{ error }}</div>{% endfor %}</div>{% endif %}{% endfor %}</div>
-            <button class="btn btn-brand btn-lg mt-4" type="submit">Mesaj Gönder</button>
+            <button class="btn btn-brand btn-lg mt-4" type="submit">{{ site_content.contact_submit_button_text }}</button>
         </form>
     </div></div></div></div></section>
 </div>

@@ -1,22 +1,23 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}{{ site_content.gallery_title }}{% endblock %}
-{% block meta_description %}{{ site_content.gallery_subtitle|truncatechars:160 }}{% endblock %}
-{% block og_title %}{{ site_content.gallery_title }} | {{ site_content.restaurant_name }}{% endblock %}
+{% block title %}{{ site_content.gallery_seo_title }}{% endblock %}
+{% block meta_description %}{{ site_content.gallery_meta_description|truncatechars:160 }}{% endblock %}
+{% block og_title %}{{ site_content.gallery_og_title }} | {{ site_content.restaurant_name }}{% endblock %}
+{% block og_description %}{{ site_content.gallery_og_description|truncatechars:200 }}{% endblock %}
 {% block content %}
 <header class="page-section pb-4"><div class="container text-center"><p class="section-kicker mb-2">{{ site_content.gallery_badge }}</p><h1 class="display-4 fw-bold">{{ site_content.gallery_title }}</h1><p class="lead section-intro mx-auto">{{ site_content.gallery_subtitle }}</p></div></header>
 <section class="container page-section pt-4" aria-label="Fotoğraf galerisi">
 {% if images %}<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
 {% for gallery_image in images %}<div class="col"><article class="card gallery-card h-100">
     <button class="gallery-button p-0 border-0" type="button" data-bs-toggle="modal" data-bs-target="#galleryModal{{ gallery_image.pk }}" aria-label="{{ gallery_image.title }} görselini büyüt">
-        {% if gallery_image.image %}<img src="{{ gallery_image.image.url }}" class="gallery-card-image" alt="{{ gallery_image.title }}" loading="lazy" width="640" height="480">{% else %}<img src="{% static 'images/gallery-default.svg' %}" class="gallery-card-image" alt="Görsel henüz eklenmemiş" loading="lazy" width="640" height="480">{% endif %}
+        {% if gallery_image.image %}<img src="{{ gallery_image.image.url }}" class="gallery-card-image" alt="{{ gallery_image.alt_text|default:gallery_image.title }}" loading="lazy" width="640" height="480">{% else %}<img src="{% static 'images/gallery-default.svg' %}" class="gallery-card-image" alt="Görsel henüz eklenmemiş" loading="lazy" width="640" height="480">{% endif %}
     </button>
     <div class="card-body p-4"><span class="badge text-bg-warning mb-2">{{ gallery_image.get_category_display }}</span><h2 class="card-title h4">{{ gallery_image.title }}</h2>{% if gallery_image.description %}<p class="card-text text-secondary mb-0">{{ gallery_image.description }}</p>{% endif %}</div>
 </article></div>
 <div class="modal fade" id="galleryModal{{ gallery_image.pk }}" tabindex="-1" aria-labelledby="galleryModalLabel{{ gallery_image.pk }}" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"><div class="modal-content bg-dark text-white">
         <div class="modal-header border-secondary"><h2 class="modal-title fs-5 text-white" id="galleryModalLabel{{ gallery_image.pk }}">{{ gallery_image.title }}</h2><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Galeriyi kapat"></button></div>
-        <div class="modal-body text-center p-2 p-md-4">{% if gallery_image.image %}<img src="{{ gallery_image.image.url }}" class="img-fluid gallery-modal-image" alt="{{ gallery_image.title }}" loading="lazy">{% else %}<img src="{% static 'images/gallery-default.svg' %}" class="img-fluid gallery-modal-image" alt="Görsel henüz eklenmemiş" loading="lazy">{% endif %}{% if gallery_image.description %}<p class="mt-3 mb-0">{{ gallery_image.description }}</p>{% endif %}</div>
+        <div class="modal-body text-center p-2 p-md-4">{% if gallery_image.image %}<img src="{{ gallery_image.image.url }}" class="img-fluid gallery-modal-image" alt="{{ gallery_image.alt_text|default:gallery_image.title }}" loading="lazy">{% else %}<img src="{% static 'images/gallery-default.svg' %}" class="img-fluid gallery-modal-image" alt="Görsel henüz eklenmemiş" loading="lazy">{% endif %}{% if gallery_image.description %}<p class="mt-3 mb-0">{{ gallery_image.description }}</p>{% endif %}</div>
     </div></div>
 </div>{% endfor %}
 </div>{% else %}<div class="alert alert-info text-center" role="status">{{ site_content.gallery_empty_message }}</div>{% endif %}

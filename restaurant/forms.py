@@ -2,6 +2,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 
 from .models import ContactMessage, Reservation
+from .site_content import build_site_content
 
 
 class ContactMessageForm(forms.ModelForm):
@@ -42,7 +43,18 @@ class ContactMessageForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        content = kwargs.pop('site_content', None) or build_site_content()
         super().__init__(*args, **kwargs)
+        field_content = {
+            'full_name': ('contact_full_name_label', 'contact_full_name_placeholder'),
+            'phone': ('contact_phone_label', 'contact_phone_placeholder'),
+            'email': ('contact_email_label', 'contact_email_placeholder'),
+            'subject': ('contact_subject_label', 'contact_subject_placeholder'),
+            'message': ('contact_message_label', 'contact_message_placeholder'),
+        }
+        for name, (label_key, placeholder_key) in field_content.items():
+            self.fields[name].label = content[label_key]
+            self.fields[name].widget.attrs['placeholder'] = content[placeholder_key]
         for field in self.visible_fields():
             if field.name != 'website':
                 field.field.widget.attrs['class'] = 'form-control'
@@ -111,7 +123,21 @@ class ReservationForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        content = kwargs.pop('site_content', None) or build_site_content()
         super().__init__(*args, **kwargs)
+        field_content = {
+            'full_name': ('reservation_full_name_label', 'reservation_full_name_placeholder'),
+            'phone': ('reservation_phone_label', 'reservation_phone_placeholder'),
+            'email': ('reservation_email_label', 'reservation_email_placeholder'),
+            'reservation_date': ('reservation_date_label', None),
+            'reservation_time': ('reservation_time_label', None),
+            'guest_count': ('reservation_guest_count_label', None),
+            'note': ('reservation_note_label', 'reservation_note_placeholder'),
+        }
+        for name, (label_key, placeholder_key) in field_content.items():
+            self.fields[name].label = content[label_key]
+            if placeholder_key:
+                self.fields[name].widget.attrs['placeholder'] = content[placeholder_key]
         self.fields['reservation_date'].widget.attrs['min'] = timezone.localdate().isoformat()
         for field in self.visible_fields():
             if field.name != 'website':

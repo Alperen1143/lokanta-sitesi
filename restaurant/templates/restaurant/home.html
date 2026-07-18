@@ -1,12 +1,13 @@
 {% extends 'base.html' %}
 {% load static restaurant_tags %}
-{% block title %}{{ site_content.home_title }}{% endblock %}
-{% block meta_description %}{{ site_content.home_description|truncatechars:160 }}{% endblock %}
-{% block og_title %}{{ site_content.home_title }} | {{ site_content.restaurant_name }}{% endblock %}
+{% block title %}{{ site_content.home_seo_title }}{% endblock %}
+{% block meta_description %}{{ site_content.home_meta_description|truncatechars:160 }}{% endblock %}
+{% block og_title %}{{ site_content.home_og_title }} | {{ site_content.restaurant_name }}{% endblock %}
+{% block og_description %}{{ site_content.home_og_description|truncatechars:200 }}{% endblock %}
 {% block content %}
 <section class="hero position-relative overflow-hidden">
     {% if restaurant_profile.hero_image %}
-        <img class="hero-image" src="{{ restaurant_profile.hero_image.url }}" alt="{{ restaurant_profile.restaurant_name|default:'Lokanta' }} sofrasından bir görünüm" fetchpriority="high">
+        <img class="hero-image" src="{{ restaurant_profile.hero_image.url }}" alt="{{ site_content.hero_image_alt }}" fetchpriority="high">
     {% else %}
         <img class="hero-image" src="{% static 'images/hero-default.svg' %}" alt="" role="presentation" fetchpriority="high">
     {% endif %}
@@ -28,28 +29,28 @@
 <section class="page-section" aria-labelledby="featured-title">
     <div class="container">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
-            <div><p class="section-kicker mb-2">Şefin seçimi</p><h2 id="featured-title" class="section-heading mb-0">{{ site_content.home_featured_title }}</h2></div>
-            <a class="btn btn-outline-brand" href="{% url 'restaurant:menu' %}">Tüm Menüyü Görün</a>
+            <div><p class="section-kicker mb-2">{{ site_content.home_featured_badge }}</p><h2 id="featured-title" class="section-heading mb-0">{{ site_content.home_featured_title }}</h2></div>
+            <a class="btn btn-outline-brand" href="{% url 'restaurant:menu' %}">{{ site_content.home_featured_button_text }}</a>
         </div>
         {% if featured_items %}<div class="row row-cols-1 row-cols-md-3 g-4">
             {% for item in featured_items %}<div class="col"><article class="card menu-card h-100">
-                {% if item.image %}<img src="{{ item.image.url }}" class="menu-card-image" alt="{{ item.name }}" loading="lazy" width="640" height="420">{% else %}<img src="{% static 'images/menu-default.svg' %}" class="menu-card-image" alt="" role="presentation" loading="lazy" width="640" height="420">{% endif %}
+                {% if item.image %}<img src="{{ item.image.url }}" class="menu-card-image" alt="{{ item.image_alt|default:item.name }}" loading="lazy" width="640" height="420">{% else %}<img src="{% static 'images/menu-default.svg' %}" class="menu-card-image" alt="" role="presentation" loading="lazy" width="640" height="420">{% endif %}
                 <div class="card-body d-flex flex-column p-4"><span class="section-kicker mb-2">{{ item.category.name }}</span><h3 class="h4">{{ item.name }}</h3>{% if item.description %}<p class="text-secondary">{{ item.description|truncatewords:20 }}</p>{% endif %}<p class="menu-price fs-5 fw-bold mt-auto mb-0">{{ item.price|turkish_lira }}</p></div>
             </article></div>{% endfor %}
-        </div>{% else %}<div class="alert alert-info">Öne çıkan lezzetlerimiz yakında burada.</div>{% endif %}
+        </div>{% else %}<div class="alert alert-info">{{ site_content.home_featured_empty_message }}</div>{% endif %}
     </div>
 </section>
 
 <section class="page-section section-soft" aria-labelledby="story-title"><div class="container"><div class="row align-items-center g-5">
-    <div class="col-lg-7"><p class="section-kicker mb-2">Hikâyemiz</p><h2 id="story-title" class="section-heading">{{ site_content.home_history_title }}</h2><div class="section-intro fs-5">{{ site_content.home_history_summary|truncatewords_html:55|linebreaks }}</div><a class="btn btn-outline-brand mt-2" href="{% url 'restaurant:history' %}">Tarihçemizi Okuyun</a></div>
-    <div class="col-lg-5"><div class="feature-card card border-0 p-4 p-md-5"><span class="contact-icon mb-3" aria-hidden="true">⏱</span><h2 class="h3">Çalışma Saatleri</h2><div class="fs-5 text-secondary">{{ restaurant_profile.working_hours|default:'Güncel çalışma saatleri için bizimle iletişime geçin.'|linebreaks }}</div></div></div>
+    <div class="col-lg-7"><p class="section-kicker mb-2">{{ site_content.home_history_badge }}</p><h2 id="story-title" class="section-heading">{{ site_content.home_history_title }}</h2><div class="section-intro fs-5">{{ site_content.home_history_summary|truncatewords_html:55|linebreaks }}</div><a class="btn btn-outline-brand mt-2" href="{% url 'restaurant:history' %}">{{ site_content.home_history_button_text }}</a></div>
+    <div class="col-lg-5"><div class="feature-card card border-0 p-4 p-md-5"><span class="contact-icon mb-3" aria-hidden="true">⏱</span><h2 class="h3">{{ site_content.home_hours_title }}</h2><div class="fs-5 text-secondary">{{ restaurant_profile.working_hours|default:site_content.working_hours_empty_message|linebreaks }}</div></div></div>
 </div></div></section>
 
-<section class="page-section"><div class="container"><div class="cta-panel p-4 p-md-5"><div class="row align-items-center g-4"><div class="col-lg-8"><p class="section-kicker text-warning mb-2">{{ site_content.reservation_badge }}</p><h2 class="section-heading mb-2">{{ site_content.home_reservation_title }}</h2><p class="mb-0 text-white-50 fs-5">{{ site_content.home_reservation_text }}</p></div><div class="col-lg-4 d-flex flex-column flex-sm-row flex-lg-column gap-2"><a class="btn btn-brand btn-lg" href="{% url 'restaurant:reservation' %}">{{ site_content.home_primary_button_text }}</a><a class="btn btn-outline-light" href="{% url 'restaurant:contact' %}">Bize Ulaşın</a></div></div></div></div></section>
+<section class="page-section"><div class="container"><div class="cta-panel p-4 p-md-5"><div class="row align-items-center g-4"><div class="col-lg-8"><p class="section-kicker text-warning mb-2">{{ site_content.reservation_badge }}</p><h2 class="section-heading mb-2">{{ site_content.home_reservation_title }}</h2><p class="mb-0 text-white-50 fs-5">{{ site_content.home_reservation_text }}</p></div><div class="col-lg-4 d-flex flex-column flex-sm-row flex-lg-column gap-2"><a class="btn btn-brand btn-lg" href="{% url 'restaurant:reservation' %}">{{ site_content.home_reservation_button_text }}</a><a class="btn btn-outline-light" href="{% url 'restaurant:contact' %}">{{ site_content.home_contact_button_text }}</a></div></div></div></div></section>
 
 <section class="page-section pt-0" aria-labelledby="home-contact-title"><div class="container"><h2 id="home-contact-title" class="section-heading mb-4">{{ site_content.home_contact_title }}</h2><div class="row g-4">
-    <div class="col-md-4"><div class="feature-card card border-0 h-100 p-4"><span class="contact-icon mb-3" aria-hidden="true">☎</span><h3 class="h4">Telefon</h3>{% if restaurant_profile.phone %}<a href="{{ restaurant_profile.phone_href }}">{{ restaurant_profile.phone }}</a>{% else %}<p class="text-secondary mb-0">Telefon bilgisi yakında eklenecek.</p>{% endif %}</div></div>
-    <div class="col-md-4"><div class="feature-card card border-0 h-100 p-4"><span class="contact-icon mb-3" aria-hidden="true">⌖</span><h3 class="h4">Adres</h3><div class="text-secondary">{{ restaurant_profile.address|default:'Adres bilgisi yakında eklenecek.'|linebreaksbr }}</div></div></div>
-    <div class="col-md-4"><div class="feature-card card border-0 h-100 p-4"><span class="contact-icon mb-3" aria-hidden="true">✉</span><h3 class="h4">E-posta</h3>{% if restaurant_profile.email %}<a href="mailto:{{ restaurant_profile.email }}">{{ restaurant_profile.email }}</a>{% else %}<a href="{% url 'restaurant:contact' %}">İletişim formuna gidin</a>{% endif %}</div></div>
+    <div class="col-md-4"><div class="feature-card card border-0 h-100 p-4"><span class="contact-icon mb-3" aria-hidden="true">☎</span><h3 class="h4">{{ site_content.phone_label }}</h3>{% if restaurant_profile.phone %}<a href="{{ restaurant_profile.phone_href }}">{{ restaurant_profile.phone }}</a>{% else %}<p class="text-secondary mb-0">{{ site_content.phone_empty_message }}</p>{% endif %}</div></div>
+    <div class="col-md-4"><div class="feature-card card border-0 h-100 p-4"><span class="contact-icon mb-3" aria-hidden="true">⌖</span><h3 class="h4">{{ site_content.address_label }}</h3><div class="text-secondary">{{ restaurant_profile.address|default:site_content.address_empty_message|linebreaksbr }}</div></div></div>
+    <div class="col-md-4"><div class="feature-card card border-0 h-100 p-4"><span class="contact-icon mb-3" aria-hidden="true">✉</span><h3 class="h4">{{ site_content.email_label }}</h3>{% if restaurant_profile.email %}<a href="mailto:{{ restaurant_profile.email }}">{{ restaurant_profile.email }}</a>{% else %}<a href="{% url 'restaurant:contact' %}">{{ site_content.email_empty_link_text }}</a>{% endif %}</div></div>
 </div></div></section>
 {% endblock %}

@@ -1,9 +1,9 @@
 Merhaba {{ reservation.full_name }},
 
-{{ restaurant_name }} için rezervasyon talebiniz alınmıştır.
+{{ restaurant_name }} için {{ site_content.reservation_email_intro|lower }}
 
 Tarih: {{ reservation.reservation_date|date:"d.m.Y" }}
 Saat: {{ reservation.reservation_time|time:"H:i" }}
 Kişi sayısı: {{ reservation.guest_count }}
 
-Bu e-posta rezervasyon onayı değildir. Uygunluk kontrolünün ardından onay için sizinle iletişime geçilecektir.
+{{ site_content.reservation_email_disclaimer }}

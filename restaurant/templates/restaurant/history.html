@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
-{% block title %}{{ site_content.history_title }}{% endblock %}
-{% block meta_description %}{{ site_content.history_subtitle|truncatechars:160 }}{% endblock %}
-{% block og_title %}{{ site_content.history_title }} | {{ site_content.restaurant_name }}{% endblock %}
+{% block title %}{{ site_content.history_seo_title }}{% endblock %}
+{% block meta_description %}{{ site_content.history_meta_description|truncatechars:160 }}{% endblock %}
+{% block og_title %}{{ site_content.history_og_title }} | {{ site_content.restaurant_name }}{% endblock %}
+{% block og_description %}{{ site_content.history_og_description|truncatechars:200 }}{% endblock %}
 {% block content %}<header class="page-section section-soft"><div class="container"><p class="section-kicker mb-2">{{ site_content.history_badge }}</p><h1 class="display-4 fw-bold">{{ site_content.history_title }}</h1><p class="lead section-intro">{{ site_content.history_subtitle }}</p></div></header><section class="page-section"><div class="container"><article class="profile-copy fs-5">{{ site_content.history_text|linebreaks }}</article><a class="btn btn-outline-brand mt-4" href="{% url 'restaurant:about' %}">{{ site_content.history_button_text }}</a></div></section>{% endblock %}

@@ -5,6 +5,7 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 
 from .models import ContactMessage, Reservation, RestaurantProfile
+from .site_content import build_site_content
 
 logger = logging.getLogger('restaurant.email')
 
@@ -42,7 +43,13 @@ def send_reservation_notifications(reservation_id):
         logger.warning('Rezervasyon bildirimi atlandı: kayıt bulunamadı (id=%s).', reservation_id)
         return
 
-    context = {'reservation': reservation, 'restaurant_name': _restaurant_name()}
+    profile = RestaurantProfile.objects.first()
+    content = build_site_content(profile)
+    context = {
+        'reservation': reservation,
+        'restaurant_name': content['restaurant_name'],
+        'site_content': content,
+    }
     _safe_send(
         subject=f'Yeni rezervasyon talebi #{reservation.pk}',
         recipient=settings.RESTAURANT_NOTIFICATION_EMAIL,
@@ -53,7 +60,7 @@ def send_reservation_notifications(reservation_id):
     )
     if reservation.email:
         _safe_send(
-            subject=f'Rezervasyon talebiniz alındı — {context["restaurant_name"]}',
+            subject=f'{content["reservation_email_subject"]} — {context["restaurant_name"]}',
             recipient=reservation.email,
             text_template='restaurant/emails/reservation_customer.txt',
             html_template='restaurant/emails/reservation_customer.html',

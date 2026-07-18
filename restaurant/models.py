@@ -72,6 +72,10 @@ class MenuItem(models.Model):
     image = models.ImageField(
         'görsel', upload_to='menu/', blank=True, validators=content_image_validators
     )
+    image_alt = models.CharField(
+        'görsel alternatif metni', max_length=200, blank=True,
+        help_text='Boş bırakılırsa yemek adı kullanılır.',
+    )
     is_available = models.BooleanField('mevcut', default=True)
     is_featured = models.BooleanField('öne çıkan', default=False)
     display_order = models.PositiveIntegerField('gösterim sırası', default=0)
@@ -101,6 +105,10 @@ class RestaurantProfile(models.Model):
     hero_image = models.ImageField(
         'ana sayfa görseli', upload_to='restaurant/hero/', blank=True,
         validators=content_image_validators,
+    )
+    hero_image_alt = models.CharField(
+        'ana görsel alternatif metni', max_length=200, blank=True,
+        help_text='Ana sayfadaki büyük görseli ekran okuyucular için açıklar.',
     )
     short_description = models.TextField('kısa açıklama', blank=True)
     about_text = models.TextField('hakkımızda metni', blank=True)
@@ -138,6 +146,14 @@ class RestaurantProfile(models.Model):
     home_contact_title = models.CharField(
         'iletişim bölümü başlığı', max_length=160, blank=True
     )
+    home_featured_badge = models.CharField('öne çıkanlar etiketi', max_length=100, blank=True)
+    home_featured_button_text = models.CharField('tüm menü butonu', max_length=80, blank=True)
+    home_featured_empty_message = models.CharField('öne çıkanlar boş mesajı', max_length=250, blank=True)
+    home_history_badge = models.CharField('ana sayfa tarihçe etiketi', max_length=100, blank=True)
+    home_history_button_text = models.CharField('ana sayfa tarihçe butonu', max_length=80, blank=True)
+    home_hours_title = models.CharField('çalışma saatleri kart başlığı', max_length=100, blank=True)
+    home_contact_button_text = models.CharField('iletişim CTA butonu', max_length=80, blank=True)
+    home_reservation_button_text = models.CharField('rezervasyon CTA butonu', max_length=80, blank=True)
 
     menu_badge = models.CharField('menü etiketi', max_length=100, blank=True)
     menu_title = models.CharField('menü başlığı', max_length=160, blank=True)
@@ -145,6 +161,8 @@ class RestaurantProfile(models.Model):
     menu_empty_message = models.CharField(
         'boş menü mesajı', max_length=250, blank=True
     )
+    menu_category_empty_message = models.CharField('boş kategori mesajı', max_length=250, blank=True)
+    menu_featured_badge_text = models.CharField('öne çıkan yemek etiketi', max_length=80, blank=True)
 
     history_badge = models.CharField('tarihçe etiketi', max_length=100, blank=True)
     history_title = models.CharField('tarihçe başlığı', max_length=160, blank=True)
@@ -176,6 +194,12 @@ class RestaurantProfile(models.Model):
     contact_success_message = models.CharField(
         'iletişim başarı mesajı', max_length=250, blank=True
     )
+    contact_details_badge = models.CharField('iletişim bilgileri etiketi', max_length=100, blank=True)
+    contact_map_title = models.CharField('harita başlığı', max_length=160, blank=True)
+    contact_map_button_text = models.CharField('harita butonu', max_length=80, blank=True)
+    contact_form_badge = models.CharField('iletişim form etiketi', max_length=100, blank=True)
+    contact_form_help_text = models.TextField('iletişim form açıklaması', blank=True)
+    contact_submit_button_text = models.CharField('iletişim gönder butonu', max_length=80, blank=True)
 
     reservation_badge = models.CharField(
         'rezervasyon etiketi', max_length=100, blank=True
@@ -190,6 +214,9 @@ class RestaurantProfile(models.Model):
     reservation_success_message = models.CharField(
         'rezervasyon başarı mesajı', max_length=250, blank=True
     )
+    reservation_form_help_text = models.TextField('rezervasyon form açıklaması', blank=True)
+    reservation_disclaimer = models.TextField('rezervasyon uyarısı', blank=True)
+    reservation_submit_button_text = models.CharField('rezervasyon gönder butonu', max_length=80, blank=True)
 
     footer_description = models.TextField('footer açıklaması', blank=True)
     footer_links_title = models.CharField(
@@ -204,6 +231,80 @@ class RestaurantProfile(models.Model):
     footer_copyright_text = models.CharField(
         'footer telif metni', max_length=200, blank=True
     )
+    footer_instagram_label = models.CharField('Instagram bağlantı adı', max_length=80, blank=True)
+    footer_facebook_label = models.CharField('Facebook bağlantı adı', max_length=80, blank=True)
+    footer_robots_label = models.CharField('robots bağlantı adı', max_length=80, blank=True)
+    footer_sitemap_label = models.CharField('site haritası bağlantı adı', max_length=80, blank=True)
+
+    phone_label = models.CharField('telefon etiketi', max_length=80, blank=True)
+    whatsapp_label = models.CharField('WhatsApp etiketi', max_length=80, blank=True)
+    email_label = models.CharField('e-posta etiketi', max_length=80, blank=True)
+    address_label = models.CharField('adres etiketi', max_length=80, blank=True)
+    working_hours_label = models.CharField('çalışma saatleri etiketi', max_length=80, blank=True)
+    phone_empty_message = models.CharField('telefon boş mesajı', max_length=200, blank=True)
+    address_empty_message = models.CharField('adres boş mesajı', max_length=200, blank=True)
+    email_empty_link_text = models.CharField('e-posta boş bağlantı metni', max_length=120, blank=True)
+    working_hours_empty_message = models.CharField('çalışma saatleri boş mesajı', max_length=250, blank=True)
+
+    contact_full_name_label = models.CharField('iletişim ad soyad etiketi', max_length=80, blank=True)
+    contact_phone_label = models.CharField('iletişim telefon etiketi', max_length=80, blank=True)
+    contact_email_label = models.CharField('iletişim e-posta etiketi', max_length=80, blank=True)
+    contact_subject_label = models.CharField('iletişim konu etiketi', max_length=80, blank=True)
+    contact_message_label = models.CharField('iletişim mesaj etiketi', max_length=80, blank=True)
+    contact_full_name_placeholder = models.CharField('iletişim ad soyad ipucu', max_length=120, blank=True)
+    contact_phone_placeholder = models.CharField('iletişim telefon ipucu', max_length=120, blank=True)
+    contact_email_placeholder = models.CharField('iletişim e-posta ipucu', max_length=120, blank=True)
+    contact_subject_placeholder = models.CharField('iletişim konu ipucu', max_length=120, blank=True)
+    contact_message_placeholder = models.CharField('iletişim mesaj ipucu', max_length=160, blank=True)
+
+    reservation_full_name_label = models.CharField('rezervasyon ad soyad etiketi', max_length=80, blank=True)
+    reservation_phone_label = models.CharField('rezervasyon telefon etiketi', max_length=80, blank=True)
+    reservation_email_label = models.CharField('rezervasyon e-posta etiketi', max_length=80, blank=True)
+    reservation_date_label = models.CharField('rezervasyon tarih etiketi', max_length=80, blank=True)
+    reservation_time_label = models.CharField('rezervasyon saat etiketi', max_length=80, blank=True)
+    reservation_guest_count_label = models.CharField('rezervasyon kişi etiketi', max_length=80, blank=True)
+    reservation_note_label = models.CharField('rezervasyon not etiketi', max_length=80, blank=True)
+    reservation_full_name_placeholder = models.CharField('rezervasyon ad soyad ipucu', max_length=120, blank=True)
+    reservation_phone_placeholder = models.CharField('rezervasyon telefon ipucu', max_length=120, blank=True)
+    reservation_email_placeholder = models.CharField('rezervasyon e-posta ipucu', max_length=120, blank=True)
+    reservation_note_placeholder = models.CharField('rezervasyon not ipucu', max_length=160, blank=True)
+    reservation_email_subject = models.CharField('rezervasyon e-posta konusu', max_length=200, blank=True)
+    reservation_email_heading = models.CharField('rezervasyon e-posta başlığı', max_length=200, blank=True)
+    reservation_email_intro = models.TextField('rezervasyon e-posta giriş metni', blank=True)
+    reservation_email_disclaimer = models.TextField('rezervasyon e-posta uyarısı', blank=True)
+
+    json_ld_description = models.TextField(
+        'yapılandırılmış veri işletme açıklaması', blank=True,
+        help_text='Arama motorlarına gönderilen işletme açıklamasıdır.',
+    )
+    home_seo_title = models.CharField('ana sayfa SEO başlığı', max_length=200, blank=True)
+    home_meta_description = models.CharField('ana sayfa meta açıklaması', max_length=320, blank=True)
+    home_og_title = models.CharField('ana sayfa Open Graph başlığı', max_length=200, blank=True)
+    home_og_description = models.CharField('ana sayfa Open Graph açıklaması', max_length=320, blank=True)
+    menu_seo_title = models.CharField('menü SEO başlığı', max_length=200, blank=True)
+    menu_meta_description = models.CharField('menü meta açıklaması', max_length=320, blank=True)
+    menu_og_title = models.CharField('menü Open Graph başlığı', max_length=200, blank=True)
+    menu_og_description = models.CharField('menü Open Graph açıklaması', max_length=320, blank=True)
+    history_seo_title = models.CharField('tarihçe SEO başlığı', max_length=200, blank=True)
+    history_meta_description = models.CharField('tarihçe meta açıklaması', max_length=320, blank=True)
+    history_og_title = models.CharField('tarihçe Open Graph başlığı', max_length=200, blank=True)
+    history_og_description = models.CharField('tarihçe Open Graph açıklaması', max_length=320, blank=True)
+    about_seo_title = models.CharField('hakkımızda SEO başlığı', max_length=200, blank=True)
+    about_meta_description = models.CharField('hakkımızda meta açıklaması', max_length=320, blank=True)
+    about_og_title = models.CharField('hakkımızda Open Graph başlığı', max_length=200, blank=True)
+    about_og_description = models.CharField('hakkımızda Open Graph açıklaması', max_length=320, blank=True)
+    gallery_seo_title = models.CharField('galeri SEO başlığı', max_length=200, blank=True)
+    gallery_meta_description = models.CharField('galeri meta açıklaması', max_length=320, blank=True)
+    gallery_og_title = models.CharField('galeri Open Graph başlığı', max_length=200, blank=True)
+    gallery_og_description = models.CharField('galeri Open Graph açıklaması', max_length=320, blank=True)
+    contact_seo_title = models.CharField('iletişim SEO başlığı', max_length=200, blank=True)
+    contact_meta_description = models.CharField('iletişim meta açıklaması', max_length=320, blank=True)
+    contact_og_title = models.CharField('iletişim Open Graph başlığı', max_length=200, blank=True)
+    contact_og_description = models.CharField('iletişim Open Graph açıklaması', max_length=320, blank=True)
+    reservation_seo_title = models.CharField('rezervasyon SEO başlığı', max_length=200, blank=True)
+    reservation_meta_description = models.CharField('rezervasyon meta açıklaması', max_length=320, blank=True)
+    reservation_og_title = models.CharField('rezervasyon Open Graph başlığı', max_length=200, blank=True)
+    reservation_og_description = models.CharField('rezervasyon Open Graph açıklaması', max_length=320, blank=True)
     updated_at = models.DateTimeField('güncellenme tarihi', auto_now=True)
 
     class Meta:
@@ -288,6 +389,10 @@ class GalleryImage(models.Model):
         help_text='JPG, JPEG, PNG veya WEBP; en fazla 5 MB.',
     )
     description = models.TextField('açıklama', blank=True)
+    alt_text = models.CharField(
+        'görsel alternatif metni', max_length=200, blank=True,
+        help_text='Boş bırakılırsa galeri başlığı kullanılır.',
+    )
     category = models.CharField(
         'kategori', max_length=10, choices=Category.choices, default=Category.OTHER
     )
@@ -303,6 +408,44 @@ class GalleryImage(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class NavigationItem(models.Model):
+    class Location(models.TextChoices):
+        NAVBAR = 'navbar', 'Üst menü'
+        FOOTER = 'footer', 'Footer bağlantıları'
+
+    class Route(models.TextChoices):
+        HOME = 'home', 'Ana sayfa'
+        MENU = 'menu', 'Menü'
+        HISTORY = 'history', 'Tarihçe'
+        ABOUT = 'about', 'Hakkımızda'
+        GALLERY = 'gallery', 'Galeri'
+        CONTACT = 'contact', 'İletişim'
+        RESERVATION = 'reservation', 'Rezervasyon'
+
+    location = models.CharField('konum', max_length=10, choices=Location.choices)
+    route_name = models.CharField('bağlantı hedefi', max_length=20, choices=Route.choices)
+    label = models.CharField('görünen bağlantı adı', max_length=80)
+    display_order = models.PositiveIntegerField('gösterim sırası', default=0)
+    is_active = models.BooleanField('aktif', default=True)
+    is_button = models.BooleanField(
+        'buton görünümü', default=False,
+        help_text='Üst menüde bağlantıyı vurgulu buton olarak gösterir.',
+    )
+
+    class Meta:
+        verbose_name = 'site bağlantısı'
+        verbose_name_plural = 'site bağlantıları'
+        ordering = ('location', 'display_order', 'pk')
+        constraints = (
+            models.UniqueConstraint(
+                fields=('location', 'route_name'), name='unique_navigation_route_per_location'
+            ),
+        )
+
+    def __str__(self):
+        return f'{self.get_location_display()} — {self.label}'
 
 
 class ContactMessage(models.Model):

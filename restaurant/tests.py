@@ -30,6 +30,7 @@ from .models import (
     GalleryImage,
     MenuCategory,
     MenuItem,
+    NavigationItem,
     RestaurantProfile,
     Reservation,
 )
@@ -227,7 +228,10 @@ class RestaurantProfileAdminTests(TestCase):
                 '4. Tarihçe sayfası', '5. Hakkımızda sayfası',
                 '6. Galeri sayfası', '7. İletişim sayfası',
                 '8. Rezervasyon sayfası', '9. Footer ve sosyal medya',
-                '10. SEO ve teknik alanlar',
+                '10. Ortak etiketler ve boş durumlar',
+                '11. İletişim formu alanları',
+                '12. Rezervasyon formu alanları',
+                '13. SEO ve Open Graph',
             ],
         )
         for field in (
@@ -285,7 +289,7 @@ class RestaurantProfilePageTests(TestCase):
         self.assertContains(response, 'mailto:merhaba@example.com')
         self.assertContains(response, 'Her gün 10.00–22.00')
         self.assertContains(response, 'https://maps.example.com/embed')
-        self.assertContains(response, "Google Haritalar'da Aç")
+        self.assertContains(response, 'Google Haritalar&#x27;da Aç', html=False)
         self.assertContains(response, 'class="w-100 h-100 border-0"')
         self.assertContains(response, 'target="_blank" rel="noopener noreferrer"')
 
@@ -324,6 +328,81 @@ class RestaurantProfilePageTests(TestCase):
         response = self.client.get(reverse('restaurant:contact'))
         self.assertNotContains(response, '<iframe')
         self.assertNotContains(response, 'http://maps.example.com/location')
+
+
+class ExtendedManagedContentTests(TestCase):
+    def setUp(self):
+        self.profile = RestaurantProfile.objects.create(
+            restaurant_name='İçerik Lokantası',
+            home_featured_badge='Yönetilen Şef Etiketi',
+            home_featured_button_text='Yönetilen Menü Butonu',
+            home_featured_empty_message='Yönetilen Boş Lezzet Mesajı',
+            contact_details_badge='Yönetilen Bilgi Etiketi',
+            contact_map_title='Yönetilen Harita Başlığı',
+            contact_form_help_text='Yönetilen iletişim yardımı.',
+            contact_submit_button_text='Yönetilen Mesaj Butonu',
+            reservation_form_help_text='Yönetilen rezervasyon yardımı.',
+            reservation_disclaimer='Yönetilen rezervasyon uyarısı.',
+            reservation_submit_button_text='Yönetilen Rezervasyon Butonu',
+            contact_full_name_label='Yönetilen Ad Etiketi',
+            contact_full_name_placeholder='Yönetilen ad ipucu',
+            menu_seo_title='Yönetilen Menü SEO',
+            menu_meta_description='Yönetilen menü meta açıklaması.',
+            menu_og_title='Yönetilen Menü OG',
+            menu_og_description='Yönetilen menü OG açıklaması.',
+            json_ld_description='Yönetilen JSON-LD açıklaması.',
+        )
+
+    def test_extended_page_and_form_content_comes_from_profile(self):
+        home = self.client.get(reverse('restaurant:home'))
+        contact = self.client.get(reverse('restaurant:contact'))
+        reservation = self.client.get(reverse('restaurant:reservation'))
+
+        self.assertContains(home, 'Yönetilen Şef Etiketi')
+        self.assertContains(home, 'Yönetilen Menü Butonu')
+        self.assertContains(contact, 'Yönetilen Bilgi Etiketi')
+        self.assertContains(contact, 'Yönetilen iletişim yardımı.')
+        self.assertContains(contact, 'Yönetilen Mesaj Butonu')
+        self.assertContains(contact, 'Yönetilen Ad Etiketi')
+        self.assertContains(contact, 'placeholder="Yönetilen ad ipucu"')
+        self.assertContains(reservation, 'Yönetilen rezervasyon yardımı.')
+        self.assertContains(reservation, 'Yönetilen rezervasyon uyarısı.')
+        self.assertContains(reservation, 'Yönetilen Rezervasyon Butonu')
+
+    def test_seo_open_graph_and_json_ld_are_independently_managed(self):
+        response = self.client.get(reverse('restaurant:menu'))
+
+        self.assertContains(response, '<title>Yönetilen Menü SEO | İçerik Lokantası</title>', html=True)
+        self.assertContains(response, 'content="Yönetilen menü meta açıklaması."')
+        self.assertContains(response, 'content="Yönetilen Menü OG | İçerik Lokantası"')
+        self.assertContains(response, 'content="Yönetilen menü OG açıklaması."')
+        self.assertContains(response, 'Yönetilen JSON\\u002DLD açıklaması.')
+
+    def test_navigation_labels_come_from_database(self):
+        NavigationItem.objects.update_or_create(
+            location=NavigationItem.Location.NAVBAR,
+            route_name=NavigationItem.Route.HOME,
+            defaults={'label': 'Yönetilen Ana Bağlantı'},
+        )
+        NavigationItem.objects.update_or_create(
+            location=NavigationItem.Location.FOOTER,
+            route_name=NavigationItem.Route.MENU,
+            defaults={'label': 'Yönetilen Footer Menüsü'},
+        )
+
+        response = self.client.get(reverse('restaurant:home'))
+
+        self.assertContains(response, 'Yönetilen Ana Bağlantı')
+        self.assertContains(response, 'Yönetilen Footer Menüsü')
+
+    def test_blank_extended_fields_use_central_fallbacks(self):
+        RestaurantProfile.objects.filter(pk=self.profile.pk).update(
+            home_featured_badge='', contact_submit_button_text='', menu_seo_title=''
+        )
+
+        self.assertContains(self.client.get(reverse('restaurant:home')), 'Şefin seçimi')
+        self.assertContains(self.client.get(reverse('restaurant:contact')), 'Mesaj Gönder')
+        self.assertContains(self.client.get(reverse('restaurant:menu')), '<title>Menümüz')
 
 
 class RestaurantProfileFallbackTests(TestCase):
@@ -1004,14 +1083,14 @@ class QueryEfficiencyTests(TestCase):
                 display_order=index,
             )
 
-    def test_home_featured_items_use_two_queries_total(self):
-        with self.assertNumQueries(2):
+    def test_home_featured_items_use_three_queries_total(self):
+        with self.assertNumQueries(3):
             response = self.client.get(reverse('restaurant:home'))
             self.assertEqual(response.status_code, 200)
             list(response.context['featured_items'])
 
     def test_menu_uses_prefetch_without_per_item_queries(self):
-        with self.assertNumQueries(3):
+        with self.assertNumQueries(4):
             response = self.client.get(reverse('restaurant:menu'))
             self.assertEqual(response.status_code, 200)
 
