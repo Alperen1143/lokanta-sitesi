@@ -32,6 +32,14 @@ gunicorn config.wsgi:application --bind 0.0.0.0:8000
 
 WhiteNoise yalnızca statik dosyaları sunar. Kullanıcıların yüklediği `media/` dosyaları production ortamında kalıcı disk, nesne depolama veya CDN üzerinden sunulmalıdır. Reverse proxy `X-Forwarded-Proto: https` başlığını doğru iletmelidir.
 
+Railway Volume `/app/media` yoluna bağlıysa aşağıdaki ortam değişkenini tanımlayın:
+
+```text
+MEDIA_ROOT=/app/media
+```
+
+Production ortamında `/media/` istekleri traversal kontrolü yapan ayrı bir Django `FileResponse` view'ı üzerinden sunulur. Statik dosyalar WhiteNoise altında `/static/` yolunda kalır.
+
 HSTS değerini ilk dağıtımda kısa bir süreyle deneyip HTTPS ve tüm alt alan adları doğrulandıktan sonra `31536000` ve preload seçeneklerine yükseltmek daha güvenlidir.
 
 ## E-posta bildirimleri

@@ -1,5 +1,7 @@
 from decimal import Decimal
 from datetime import timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from django.contrib import admin
@@ -9,6 +11,8 @@ from django.core import mail
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
+from django.test import RequestFactory
+from django.http import FileResponse, Http404
 from django.urls import reverse
 from django.utils import timezone
 
@@ -29,6 +33,7 @@ from .models import (
     RestaurantProfile,
     Reservation,
 )
+from .media_views import serve_media
 
 
 class PageTests(TestCase):
@@ -906,3 +911,42 @@ class EmailNotificationTests(TestCase):
                 )
 
         self.assertTrue(Reservation.objects.filter(pk=reservation.pk).exists())
+
+
+class ProductionMediaViewTests(TestCase):
+    def setUp(self):
+        self.temp_directory = TemporaryDirectory()
+        self.addCleanup(self.temp_directory.cleanup)
+        self.root = Path(self.temp_directory.name)
+        self.media_root = self.root / 'media'
+        self.media_root.mkdir()
+        self.request = RequestFactory().get('/media/example.png')
+
+    @override_settings(DEBUG=False)
+    def test_valid_media_file_returns_file_response_with_content_type(self):
+        image = self.media_root / 'gallery' / 'example.png'
+        image.parent.mkdir()
+        image.write_bytes(b'fake-png-content')
+
+        with override_settings(MEDIA_ROOT=self.media_root):
+            response = serve_media(self.request, 'gallery/example.png')
+
+        self.assertIsInstance(response, FileResponse)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'image/png')
+        self.assertEqual(b''.join(response.streaming_content), b'fake-png-content')
+
+    @override_settings(DEBUG=False)
+    def test_missing_media_file_returns_404(self):
+        with override_settings(MEDIA_ROOT=self.media_root):
+            with self.assertRaises(Http404):
+                serve_media(self.request, 'gallery/missing.jpg')
+
+    @override_settings(DEBUG=False)
+    def test_parent_directory_traversal_is_rejected(self):
+        secret = self.root / 'secret.txt'
+        secret.write_text('secret', encoding='utf-8')
+
+        with override_settings(MEDIA_ROOT=self.media_root):
+            with self.assertRaises(Http404):
+                serve_media(self.request, '../secret.txt')
