@@ -285,7 +285,45 @@ class RestaurantProfilePageTests(TestCase):
         self.assertContains(response, 'mailto:merhaba@example.com')
         self.assertContains(response, 'Her gün 10.00–22.00')
         self.assertContains(response, 'https://maps.example.com/embed')
+        self.assertContains(response, "Google Haritalar'da Aç")
+        self.assertContains(response, 'class="w-100 h-100 border-0"')
         self.assertContains(response, 'target="_blank" rel="noopener noreferrer"')
+
+    def test_footer_address_links_to_google_maps(self):
+        response = self.client.get(reverse('restaurant:home'))
+
+        self.assertContains(
+            response,
+            'href="https://maps.example.com/location" target="_blank" '
+            'rel="noopener noreferrer" aria-label="Adresi Google Haritalar',
+        )
+
+    def test_map_section_is_hidden_when_both_urls_are_empty(self):
+        RestaurantProfile.objects.filter(pk=self.profile.pk).update(
+            map_url='', map_embed_url=''
+        )
+
+        response = self.client.get(reverse('restaurant:contact'))
+
+        self.assertNotContains(response, '<iframe')
+        self.assertNotContains(response, "Google Haritalar'da Aç")
+
+    def test_unsafe_map_urls_are_rejected_and_not_rendered(self):
+        self.profile.map_url = 'http://maps.example.com/location'
+        self.profile.map_embed_url = 'javascript:alert(1)'
+
+        with self.assertRaises(ValidationError) as error:
+            self.profile.full_clean()
+        self.assertIn('map_url', error.exception.message_dict)
+        self.assertIn('map_embed_url', error.exception.message_dict)
+
+        RestaurantProfile.objects.filter(pk=self.profile.pk).update(
+            map_url='http://maps.example.com/location',
+            map_embed_url='http://maps.example.com/embed',
+        )
+        response = self.client.get(reverse('restaurant:contact'))
+        self.assertNotContains(response, '<iframe')
+        self.assertNotContains(response, 'http://maps.example.com/location')
 
 
 class RestaurantProfileFallbackTests(TestCase):

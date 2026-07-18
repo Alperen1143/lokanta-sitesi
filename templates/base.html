@@ -29,8 +29,8 @@
       "email": "{{ restaurant_profile.email|escapejs }}"{% endif %}{% if restaurant_profile.address %},
       "address": {"@type": "PostalAddress", "streetAddress": "{{ restaurant_profile.address|striptags|escapejs }}"}{% endif %}{% if restaurant_profile.logo %},
       "logo": "{{ site_url }}{{ restaurant_profile.logo.url }}"{% endif %}{% if restaurant_profile.hero_image %},
-      "image": "{{ site_url }}{{ restaurant_profile.hero_image.url }}"{% endif %}{% if restaurant_profile.map_url %},
-      "hasMap": "{{ restaurant_profile.map_url|escapejs }}"{% endif %}
+      "image": "{{ site_url }}{{ restaurant_profile.hero_image.url }}"{% endif %}{% if restaurant_profile.safe_map_url %},
+      "hasMap": "{{ restaurant_profile.safe_map_url|escapejs }}"{% endif %}
     }
     </script>
 </head>
@@ -78,7 +78,7 @@
                 </div>
                 <div class="col-6 col-lg-3">
                     <h2 class="h6 text-uppercase footer-heading">{{ site_content.footer_contact_title }}</h2>
-                    {% if restaurant_profile.address %}<address class="footer-muted mb-2">{{ restaurant_profile.address|linebreaksbr }}</address>{% endif %}
+                    {% if restaurant_profile.address %}<address class="footer-muted mb-2">{% if restaurant_profile.safe_map_url %}<a href="{{ restaurant_profile.safe_map_url }}" target="_blank" rel="noopener noreferrer" aria-label="Adresi Google Haritalar'da aç (yeni sekmede)">{{ restaurant_profile.address|linebreaksbr }}</a>{% else %}{{ restaurant_profile.address|linebreaksbr }}{% endif %}</address>{% endif %}
                     {% if restaurant_profile.phone %}<p class="mb-1"><a href="{{ restaurant_profile.phone_href }}">{{ restaurant_profile.phone }}</a></p>{% endif %}
                     {% if restaurant_profile.email %}<p class="mb-0"><a href="mailto:{{ restaurant_profile.email }}">{{ restaurant_profile.email }}</a></p>{% endif %}
                 </div>

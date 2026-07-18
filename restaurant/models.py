@@ -1,5 +1,6 @@
 import re
 from datetime import datetime, timedelta
+from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -217,6 +218,14 @@ class RestaurantProfile(models.Model):
         if RestaurantProfile.objects.exclude(pk=self.pk).exists():
             raise ValidationError('Sistemde yalnızca bir restoran profili bulunabilir.')
 
+        errors = {}
+        for field_name in ('map_url', 'map_embed_url'):
+            value = getattr(self, field_name)
+            if value and not self._is_safe_https_url(value):
+                errors[field_name] = 'Harita adresi geçerli bir HTTPS URL olmalıdır.'
+        if errors:
+            raise ValidationError(errors)
+
     def save(self, *args, **kwargs):
         self.full_clean()
         super().save(*args, **kwargs)
@@ -232,6 +241,22 @@ class RestaurantProfile(models.Model):
     def whatsapp_href(self):
         digits = re.sub(r'[^0-9]', '', self.whatsapp_phone)
         return f'https://wa.me/{digits}' if digits else ''
+
+    @staticmethod
+    def _is_safe_https_url(value):
+        try:
+            parsed = urlsplit(value)
+        except (TypeError, ValueError):
+            return False
+        return parsed.scheme.lower() == 'https' and bool(parsed.netloc)
+
+    @property
+    def safe_map_url(self):
+        return self.map_url if self._is_safe_https_url(self.map_url) else ''
+
+    @property
+    def safe_map_embed_url(self):
+        return self.map_embed_url if self._is_safe_https_url(self.map_embed_url) else ''
 
 
 def validate_gallery_image_size(image):
